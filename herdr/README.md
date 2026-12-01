@@ -43,6 +43,7 @@ The configuration in `herdr/config.toml` uses the same bindings as your `tmux/.t
 | **Prev / Next workspace** | `prefix` + `Up` / `Down` (or `Ctrl/Alt+Shift+Up/Down`) | `switch-client -p` / `-n` |
 | **Switch workspace** | `prefix` + `Shift+1..9` (or `Alt+1..9`) | `switch-client -t` |
 | **New tab (window)** | `prefix` + `c` | `bind c new-window` |
+| **Rename tab** | `prefix` + `,` | `bind , rename-window` |
 | **Next / Prev tab** | `prefix` + `n` / `prefix` + `p` (or `Ctrl/Alt+Shift+Right/Left`) | `bind -r n` / `bind -r p` |
 | **Switch tab** | `prefix` + `1..9` | `select-window -t 1..9` |
 | **Close tab** | `prefix` + `&` (or `prefix` + `Shift+x`) | `bind & kill-window` |
@@ -51,10 +52,10 @@ The configuration in `herdr/config.toml` uses the same bindings as your `tmux/.t
 | **Pane navigation (Vim)** | `prefix` + `h` / `j` / `k` / `l` (or `Ctrl` / `Alt` + `h/j/k/l`) | Vim-tmux-navigator (`select-pane -L/-D/-U/-R`) |
 | **Seamless Neovim nav** | `Ctrl+h` / `j` / `k` / `l` in Neovim | Seamless jump across Neovim splits and Herdr panes |
 | **Cycle panes** | `prefix` + `Tab` / `prefix` + `Shift+Tab` | Cycle panes |
-| **Resize panes (Vim)** | `prefix` + `H` / `J` / `K` / `L` (or `Alt+Shift+H/J/K/L`) | `bind -r H/J/K/L resize-pane 5` |
-| **Resize mode (Modal)** | `prefix` + `Shift+R` | Modal repeatable resize (`h/j/k/l` until Esc/Enter) |
-| **3-Column Layout (New)** | `prefix` + `Shift+T` | `bind T layout-3col.sh new` (lateral 25% \| centro 50% \| lateral 25%) |
-| **3-Column Layout (Apply)** | `prefix` + `Shift+E` | `bind E layout-3col.sh apply` |
+| **Resize panes (Vim)** | `Alt+Shift+H/J/K/L` (repeatable) or `prefix` + `H/J/K/L` (single 5% step) | `bind -r H/J/K/L resize-pane 5` |
+| **Resize mode (Modal)** | `prefix` + `Shift+R` | Modal repeatable resize (`h/j/k/l` or arrows until Esc/Enter) |
+| **3-Column Layout (New)** | `prefix` + `Shift+T` | `bind T layout-3col.sh new` (lateral 25% \| centro 50% \| lateral 25%, focus center) |
+| **3-Column Layout (Apply)** | `prefix` + `Shift+E` | `bind E layout-3col.sh apply` (rebalance 25% \| 50% \| 25%, focus center) |
 | **Copy mode** | `prefix` + `[` | `copy-mode` (Vi navigation, search `/`, yank `y`) |
 | **Edit scrollback** | `prefix` + `e` | Open pane scrollback in `$EDITOR` (Neovim) |
 | **Zoom toggle** | `prefix` + `z` | `bind z resize-pane -Z` |
