@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HEADROOM_SCRIPT="$ROOT/herdr/scripts/status-headroom.sh"
 BAT_SCRIPT="$ROOT/herdr/scripts/status-battery.sh"
 NET_SCRIPT="$ROOT/herdr/scripts/status-online.sh"
 CFG="$ROOT/herdr/config.toml"
@@ -19,6 +20,7 @@ assert_eq() {
 }
 
 # 1. Battery script checks
+[[ -x "$HEADROOM_SCRIPT" ]] || { echo "FAIL: $HEADROOM_SCRIPT is not executable" >&2; exit 1; }
 [[ -x "$BAT_SCRIPT" ]] || { echo "FAIL: $BAT_SCRIPT is not executable" >&2; exit 1; }
 [[ -x "$NET_SCRIPT" ]] || { echo "FAIL: $NET_SCRIPT is not executable" >&2; exit 1; }
 
@@ -49,7 +51,38 @@ chmod +x "$tmp_dir/bin/ping"
 assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_PING_EXIT=0 bash "$NET_SCRIPT")" "󰖩 on" "online ok"
 assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_PING_EXIT=1 bash "$NET_SCRIPT")" "󰖪 off" "online fail"
 
-# 3. TOML config validation
+# 3. Headroom script checks (mocked curl)
+cat >"$tmp_dir/bin/curl" <<'EOF'
+#!/usr/bin/env bash
+url=""
+for arg in "$@"; do
+    url="$arg"
+done
+case "$url" in
+    */health)
+        [[ "${MOCK_HEALTH_EXIT:-0}" -eq 0 ]] || exit "${MOCK_HEALTH_EXIT}"
+        default_health='{"status":"healthy","ready":true}'
+        printf '%s\n' "${MOCK_HEALTH_JSON:-$default_health}"
+        ;;
+    */stats)
+        [[ "${MOCK_STATS_EXIT:-0}" -eq 0 ]] || exit "${MOCK_STATS_EXIT}"
+        printf '%s\n' "${MOCK_STATS_JSON:-}"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+EOF
+chmod +x "$tmp_dir/bin/curl"
+
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_HEALTH_EXIT=7 bash "$HEADROOM_SCRIPT")" "󱚧 hr off" "headroom offline"
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_HEALTH_JSON='{"status":"starting","ready":false}' bash "$HEADROOM_SCRIPT")" "󱚧 hr wait" "headroom starting"
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_STATS_JSON='{"summary":{"compression":{"total_tokens_removed":20009}},"requests":{"total":44,"cached":39}}' bash "$HEADROOM_SCRIPT")" "󱚤 hr on 20k·89%" "headroom healthy stats"
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_STATS_JSON='{"summary":{"compression":{"total_tokens_removed":1500000}},"requests":{"total":10,"cached":10}}' bash "$HEADROOM_SCRIPT")" "󱚤 hr on 1.5M·100%" "headroom healthy megatokens"
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_STATS_JSON='{"summary":{"compression":{"total_tokens_removed":0}},"requests":{"total":0,"cached":0}}' bash "$HEADROOM_SCRIPT")" "󱚤 hr on" "headroom healthy zero requests"
+assert_eq "$(PATH="$tmp_dir/bin:$PATH" MOCK_STATS_EXIT=22 bash "$HEADROOM_SCRIPT")" "󱚤 hr on" "headroom healthy stats error"
+
+# 4. TOML config validation
 python3 - "$CFG" <<'PY'
 import sys, tomllib
 
@@ -63,10 +96,11 @@ assert ui["tab_bar_right_separator"] == " │ ", repr(ui.get("tab_bar_right_sepa
 
 entries = ui["tab_bar_right"]
 types = [e["type"] for e in entries]
-assert types == ["zoom", "hostname", "command", "command", "datetime"], types
-assert "status-battery.sh" in entries[2]["command"]
-assert "status-online.sh" in entries[3]["command"]
-assert entries[4]["format"] == "󰭦 %Y-%m-%d 󰅐 %H:%M"
+assert types == ["zoom", "hostname", "command", "command", "command", "datetime"], types
+assert "status-headroom.sh" in entries[2]["command"]
+assert "status-battery.sh" in entries[3]["command"]
+assert "status-online.sh" in entries[4]["command"]
+assert entries[5]["format"] == "󰭦 %Y-%m-%d 󰅐 %H:%M"
 PY
 
 echo "ok: herdr_status_widgets_test"

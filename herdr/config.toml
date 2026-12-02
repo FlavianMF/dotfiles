@@ -114,6 +114,12 @@ type = "hostname"
 
 [[ui.tab_bar_right]]
 type = "command"
+command = "$HOME/.config/herdr/scripts/status-headroom.sh"
+interval_seconds = 10
+timeout_seconds = 2
+
+[[ui.tab_bar_right]]
+type = "command"
 command = "$HOME/.config/herdr/scripts/status-battery.sh"
 interval_seconds = 30
 timeout_seconds = 2
