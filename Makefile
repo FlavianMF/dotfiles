@@ -1,4 +1,4 @@
-.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update ecc-on ecc-off ecc-status ecc-auto plugins-auto plugins-status ecc-observer-config ecc-rules test ccr-install ccr-update traycer-install traycer-update obsidian-install obsidian-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
+.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-maintenance-timers sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update ecc-on ecc-off ecc-status ecc-auto plugins-auto plugins-status ecc-observer-config ecc-rules test ccr-install ccr-update traycer-install traycer-update obsidian-install obsidian-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
 
 AGENTSHIELD_VERSION := 1.6.0
 AUDIT_PATH ?= $(CURDIR)
@@ -232,6 +232,16 @@ sb-projects-timer: sb-install
 	systemctl --user daemon-reload
 	systemctl --user enable --now sb-projects-scan.timer sb-projects-scan-tests.timer
 	@echo "✓ Timers sb-projects-scan instalados e ativados"
+
+sb-maintenance-timers: sb-install
+	@mkdir -p $(HOME)/.config/systemd/user
+	ln -sfn $(CURDIR)/systemd/user/sb-triage.service $(HOME)/.config/systemd/user/sb-triage.service
+	ln -sfn $(CURDIR)/systemd/user/sb-triage.timer $(HOME)/.config/systemd/user/sb-triage.timer
+	ln -sfn $(CURDIR)/systemd/user/sb-garden.service $(HOME)/.config/systemd/user/sb-garden.service
+	ln -sfn $(CURDIR)/systemd/user/sb-garden.timer $(HOME)/.config/systemd/user/sb-garden.timer
+	systemctl --user daemon-reload
+	systemctl --user enable --now sb-triage.timer sb-garden.timer
+	@echo "✓ Timers sb-triage e sb-garden instalados e ativados"
 
 agenttrail-map:
 	@mkdir -p $(HOME)/.config/systemd/user

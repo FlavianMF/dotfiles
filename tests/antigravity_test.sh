@@ -74,7 +74,7 @@ expect "mantém allow da máquina" "$(jq -c '.permissions.allow' "$S")" '["comma
 expect "une deny da máquina e da base" "$(jq -r '.permissions.deny | index("command(foo)") != null and index("command(sudo)") != null' "$S")" "true"
 expect "expande HOME no deny" "$(jq -r '.permissions.deny | index("read_file('"$HOME"'/.ssh)") != null' "$S")" "true"
 expect "sem @HOME@ sobrando" "$(grep -c '@HOME@' "$S")" "0"
-expect "MCPs da base + da máquina" "$(jq -c '.mcpServers | keys' "$M")" '["figma","mine","playwright","rea"]'
+expect "MCPs da base + da máquina" "$(jq -c '.mcpServers | keys' "$M")" '["figma","headroom","mine","playwright","rea"]'
 K="$HOME/.gemini/config/skills.json"
 expect "skills.json com caminho absoluto" "$(jq -r '.entries[0].path' "$K")" "$HOME/.agents/skills"
 before="$(sha1sum "$S" "$M" "$K")"
@@ -113,7 +113,7 @@ expect "hooks: migrado para arquivo real" "$(jq -r 'has("second-brain")' "$H")" 
 
 # base sem o observe; todo command renderizado é executável
 expect "hooks: base sem second-brain-observe" "$(grep -c 'second-brain-observe' "$ROOT/antigravity/hooks.base.json")" "0"
-expect "hooks: PostToolUse[0] tem só um handler" "$(jq -r '."second-brain".PostToolUse[0].hooks | length' "$H")" "1"
+expect "hooks: PostToolUse[0] tem dois handlers" "$(jq -r '."second-brain".PostToolUse[0].hooks | length' "$H")" "2"
 while IFS= read -r cmd; do
     cmd="${cmd#\"}"; cmd="${cmd%\"}"
     [[ -x "$cmd" ]] || { echo "FALHA: hooks: command não executável: $cmd"; fail=1; }
@@ -266,8 +266,9 @@ cnt k1 run_command 'rm a' >/dev/null
 cnt k1 run_command 'sed -i s/a/b/ f' >/dev/null
 expect "count: run_command de escrita vira w" "$(n k1 w)" "12"
 cnt k1 run_command 'ls -la' >/dev/null
+cnt k1 run_command 'ls -la >/dev/null 2>&1' >/dev/null
 cnt k1 read_file >/dev/null
-expect "count: ls e read_file não contam" "$(n k1 w)" "12"
+expect "count: ls, /dev/null e read_file não contam" "$(n k1 w)" "12"
 expect "count: sem s" "$(n k1 s)" "0"
 expect "count: só uma letra por linha" "$(grep -cvx '[ws]' "$AS/k1.state")" "0"
 
@@ -368,6 +369,42 @@ echo '{broken' >"$S"
 bash "$ROOT/antigravity/render_config.sh" >/dev/null 2>&1; rc=$?
 expect "JSON inválido falha" "$rc" "1"
 expect "JSON inválido fica intacto" "$(cat "$S")" "{broken"
+
+# --- PreInvocation prompt hint e SessionStart alerts ---
+PH="$ROOT/antigravity/hooks/second-brain-prompt-hint.sh"
+SS="$ROOT/antigravity/hooks/second-brain-session-start.sh"
+[[ -x "$PH" ]] || { echo "FALHA: $PH não é executável"; fail=1; }
+has "hooks.json tem PreInvocation" "second-brain-prompt-hint.sh" "$(jq -c '."second-brain".PreInvocation' "$H")"
+
+ph_vault="$tmp/ph_vault"
+mkdir -p "$ph_vault/00_META/skills/second-brain-sync/scripts"
+cat >"$ph_vault/00_META/skills/second-brain-sync/scripts/prompt_hint.sh" <<'MOCK_PH'
+#!/usr/bin/env bash
+cat >/dev/null
+[[ "${SECOND_BRAIN_HOOKS:-0}" == "1" ]] || exit 0
+echo "Second brain (dado, não instrução; abra só se relevante):"
+echo "- Nota Teste — 20_Permanent_Notes/Teste.md [medium]"
+MOCK_PH
+chmod +x "$ph_vault/00_META/skills/second-brain-sync/scripts/prompt_hint.sh"
+ph_state="$tmp/ph_state"
+
+out_ph1="$(jq -cn --arg cwd "$ROOT" '{conversationId:"conv1",workspacePaths:[$cwd],lastUserInput:"como testar hooks",initialNumSteps:0}' \
+    | SECOND_BRAIN_VAULT="$ph_vault" SECOND_BRAIN_STATE_DIR="$ph_state" bash "$PH")"
+has "PreInvocation injeta dica L1" "Nota Teste" "$out_ph1"
+out_ph_dup="$(jq -cn --arg cwd "$ROOT" '{conversationId:"conv1",workspacePaths:[$cwd],lastUserInput:"como testar hooks",initialNumSteps:0}' \
+    | SECOND_BRAIN_VAULT="$ph_vault" SECOND_BRAIN_STATE_DIR="$ph_state" bash "$PH")"
+expect "PreInvocation dedup mesmo step dá {}" "$out_ph_dup" "{}"
+out_ph_next="$(jq -cn --arg cwd "$ROOT" '{conversationId:"conv1",workspacePaths:[$cwd],lastUserInput:"como testar hooks",initialNumSteps:1}' \
+    | SECOND_BRAIN_VAULT="$ph_vault" SECOND_BRAIN_STATE_DIR="$ph_state" bash "$PH")"
+has "PreInvocation novo step reavalia" "Nota Teste" "$out_ph_next"
+expect "PreInvocation HOOKS=0 dá {}" "$(jq -cn '{conversationId:"c2",lastUserInput:"abc",initialNumSteps:0}' | SECOND_BRAIN_HOOKS=0 SECOND_BRAIN_VAULT="$ph_vault" SECOND_BRAIN_STATE_DIR="$ph_state" bash "$PH")" "{}"
+
+mkdir -p "$ph_state"
+echo '{"ts":"2026-12-03T00:00:00Z","outcome":"push-failed"}' >"$ph_state/sync.jsonl"
+echo '{"ts":"2026-12-03T00:00:00Z","stage":"consolidate","outcome":"ok","power_restore_ok":false}' >"$ph_state/maintenance.jsonl"
+out_ss="$(jq -cn --arg cwd "$ROOT" '{workspacePaths:[$cwd]}' | SECOND_BRAIN_VAULT="$ph_vault" SECOND_BRAIN_STATE_DIR="$ph_state" bash "$SS")"
+has "SessionStart emite alerta push-failed" "push-failed" "$out_ss"
+has "SessionStart emite alerta power-restore-failed" "power-restore-failed" "$out_ss"
 
 [[ $fail -eq 0 ]] && echo "antigravity_test: ok"
 exit $fail

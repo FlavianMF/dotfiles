@@ -1,0 +1,8 @@
+[Unit]
+Description=Second Brain Nightly Autonomous Consolidation
+Documentation=https://github.com/flavianmf/dotfiles
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env
+ExecStart=%h/dotfiles/bin/sb-nightly-triage --unattended --limit 25

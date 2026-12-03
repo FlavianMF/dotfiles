@@ -17,10 +17,26 @@ command -v jq >/dev/null 2>&1 || none
 vault="${SECOND_BRAIN_VAULT:-$HOME/obsidian_vault}"
 [[ -d "$vault" ]] || none
 
-IFS=$'\t' read -r session reason < <(
-    jq -r '[(.conversationId // ""), (.terminationReason // "")] | @tsv' 2>/dev/null
+IFS=$'\t' read -r session reason cwd < <(
+    jq -r '[(.conversationId // ""), (.terminationReason // ""), (.workspacePaths[0] // "")] | @tsv' 2>/dev/null
 )
 session="${session//[^A-Za-z0-9_-]/}"
+
+# Scan de projetos em segundo plano no fim da sessão, com paridade ao hook do Claude.
+if [[ "$reason" == "NO_TOOL_CALL" && -d "$cwd" ]] && command -v sb >/dev/null 2>&1; then
+    repo=""
+    if common="$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+        case "$common" in
+            */.git/modules/*) repo="$(basename "$common")" ;;
+            *) repo="$(basename "$(dirname "$common")")" ;;
+        esac
+    fi
+    [[ -z "$repo" ]] && repo="$(basename "$cwd")"
+    if [[ -n "$repo" ]] && sb projects list --json 2>/dev/null | jq -e --arg r "$repo" '.[] | select(.slug == $r or .repo == $r)' >/dev/null 2>&1; then
+        ( timeout 60 sb projects scan --project "$repo" >/dev/null 2>&1 & )
+    fi
+fi
+
 [[ -n "$session" && "$reason" == "NO_TOOL_CALL" ]] || none
 
 state_dir="${SECOND_BRAIN_STATE_DIR:-$HOME/.local/state/second-brain}/agy"
@@ -40,6 +56,6 @@ edits="$(grep -cx w "$state" 2>/dev/null)"
 ( umask 077; set -C; : >"$marker" ) 2>/dev/null || none
 find "$state_dir" -type f -mtime +7 -delete 2>/dev/null
 
-msg="Esta sessão fez ${edits} edições (arquivos e comandos de escrita) e ainda não enfileirou nada para o second brain. Se a tarefa de dev terminou e gerou padrão, decisão ou armadilha reutilizável, acrescente candidatos à fila com sb.py candidate add (não escreva no vault; o usuário promove na revisão). Se não houve nada reutilizável, apenas encerre sem comentar."
+msg="Esta sessão fez ${edits} edições (arquivos e comandos de escrita) e ainda não enfileirou nada para o second brain. Se a tarefa de dev terminou e gerou padrão, decisão ou armadilha reutilizável, enfileire com sb candidate add --body-file - para consolidação autônoma em segundo plano (não edite o vault diretamente). Se não houve nada reutilizável, apenas encerre sem comentar."
 jq -cn --arg msg "$msg" '{decision: "continue", reason: $msg}'
 exit 0

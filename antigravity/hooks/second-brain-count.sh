@@ -13,9 +13,9 @@ done_() { echo '{}'; exit 0; }
 [[ "${SECOND_BRAIN_HOOKS:-1}" == "0" ]] && done_
 command -v jq >/dev/null 2>&1 || done_
 
-# Mesma regex do hook Claude (claude/hooks/second-brain-stop.sh).
+# Mesma regex do hook Claude (claude/hooks/second-brain-stop.sh), ignorando redirecionamentos para /dev/null.
 bash_write='(^|[;&|[:space:]])(sed[[:space:]]+-[a-zA-Z]*i|tee|git[[:space:]]+(commit|mv|rm)|cp|mv|rm|install|chmod|patch)([[:space:]]|$)|python3?[[:space:]]+-([[:space:]]|$)|[^<>=-]>>?[[:space:]]*[^&[:space:]]'
-synced_re='vault_sync\.py|sb\.py (sync|candidate add)'
+synced_re='vault_sync\.py|(sb|sb\.py) (sync|candidate add)'
 edit_tools='^(write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|apply_patch|create_file|delete_file|edit_notebook)$'
 
 IFS=$'\t' read -r session tool cmd < <(
@@ -24,13 +24,14 @@ IFS=$'\t' read -r session tool cmd < <(
 session="${session//[^A-Za-z0-9_-]/}"
 [[ -n "$session" && -n "$tool" ]] || done_
 
+cmd_no_null="$(printf '%s' "$cmd" | sed -E 's/([0-9]+|&)?>+[[:space:]]*\/dev\/null([[:space:]]|$)/ /g')"
 event=""
 if [[ "$tool" =~ $edit_tools ]]; then
     event=w
 elif [[ "$tool" == run_command ]]; then
     if [[ "$cmd" =~ $synced_re ]]; then
         event=s
-    elif [[ "$cmd" =~ $bash_write ]]; then
+    elif [[ "$cmd_no_null" =~ $bash_write ]]; then
         event=w
     fi
 fi

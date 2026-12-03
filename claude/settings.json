@@ -3,7 +3,7 @@
     "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "SECOND_BRAIN_HOOKS": "1",
-    "SECOND_BRAIN_PROMPT_HINT": "shadow",
+    "SECOND_BRAIN_PROMPT_HINT": "active",
     "JEV_MODE_E": "shadow",
     "ECC_HOOK_PROFILE": "strict",
     "ECC_OBSERVE_SKIP_PATHS": "observer-sessions,.claude-mem,secrets,.ssh,.aws",

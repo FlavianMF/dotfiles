@@ -50,7 +50,7 @@ marker="$state_dir/${session_id:-unknown}.reminded"
 # Já houve sync (comando real no transcript)? Então nada a fazer.
 # Só conta tool_use de Bash: o transcript também guarda o AGENTS.md injetado, que cita esses comandos.
 synced="$(jq -R -r 'fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "Bash")
-    | (.input.command // "") | select(test("vault_sync\\.py|sb\\.py (sync|candidate add)"))' "$transcript" 2>/dev/null | head -n1)"
+    | (.input.command // "") | select(test("vault_sync\\.py|(sb|sb\\.py) (sync|candidate add)"))' "$transcript" 2>/dev/null | head -n1)"
 [[ -n "$synced" ]] && exit 0
 
 min_edits="${SECOND_BRAIN_MIN_EDITS:-5}"
@@ -59,7 +59,7 @@ min_edits="${SECOND_BRAIN_MIN_EDITS:-5}"
 bash_write='(^|[;&|[:space:]])(sed[[:space:]]+-[a-zA-Z]*i|tee|git[[:space:]]+(commit|mv|rm)|cp|mv|rm|install|chmod|patch)([[:space:]]|$)|python3?[[:space:]]+-([[:space:]]|$)|[^<>=-]>>?[[:space:]]*[^&[:space:]]'
 
 edits="$(jq -R -r --arg re "$bash_write" 'fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
-    | if .name == "Bash" then (if ((.input.command // "") | test($re)) then "BashWrite" else empty end) else .name end' "$transcript" 2>/dev/null \
+    | if .name == "Bash" then (if ((.input.command // "") | gsub("([0-9]+|&)?>+[[:space:]]*/dev/null([[:space:]]|$)"; " ") | test($re)) then "BashWrite" else empty end) else .name end' "$transcript" 2>/dev/null \
     | grep -cE '^(Edit|Write|MultiEdit|NotebookEdit|BashWrite)$')"
 [[ "$edits" =~ ^[0-9]+$ ]] || exit 0
 (( edits >= min_edits )) || exit 0
@@ -69,6 +69,6 @@ if [[ -n "$session_id" ]]; then
     find "$state_dir" -type f -mtime +7 -delete 2>/dev/null
 fi
 
-msg="Esta sessão fez ${edits} edições (arquivos e comandos de escrita) e ainda não enfileirou nada para o second brain. Se a tarefa de dev terminou e gerou padrão, decisão ou armadilha reutilizável, acrescente candidatos à fila com sb.py candidate add (não escreva no vault; o usuário promove na revisão). Se não houve nada reutilizável, apenas encerre sem comentar."
+msg="Esta sessão fez ${edits} edições (arquivos e comandos de escrita) e ainda não enfileirou nada para o second brain. Se a tarefa de dev terminou e gerou padrão, decisão ou armadilha reutilizável, enfileire com sb candidate add --body-file - para consolidação autônoma em segundo plano (não edite o vault diretamente). Se não houve nada reutilizável, apenas encerre sem comentar."
 jq -cn --arg msg "$msg" '{decision: "block", reason: $msg}'
 exit 0

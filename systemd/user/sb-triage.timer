@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Second Brain Nightly Consolidation daily at 03:00
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

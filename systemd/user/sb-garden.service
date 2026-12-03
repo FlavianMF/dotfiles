@@ -1,0 +1,9 @@
+[Unit]
+Description=Second Brain Weekly Autonomous Vault Gardener
+Documentation=https://github.com/flavianmf/dotfiles
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env
+ExecStart=%h/.local/bin/sb garden --apply --limit 20 --unattended
+ExecStart=%h/.local/bin/sb candidate prune --apply

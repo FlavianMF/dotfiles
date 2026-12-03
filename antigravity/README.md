@@ -32,10 +32,13 @@ only checks that the download matches what the manifest says.
 
 ## Second brain hooks
 
-Three hooks port the Claude ones. A fourth script, `second-brain-observe.sh`, stays off. The scripts stay in `antigravity/hooks/` and are not copied.
+Four hooks port the Claude ones. A fifth script, `second-brain-observe.sh`, stays off. The scripts stay in `antigravity/hooks/` and are not copied.
 
 - `second-brain-session-start.sh` (`SessionStart`) injects the vault notes for the repo of
-  `workspacePaths[0]`. It prints `{"injectSteps":[...]}`, or `{}` when there is no note.
+  `workspacePaths[0]` and alerts on maintenance/sync/budget failures. It prints `{"injectSteps":[...]}`, or `{}` when there is no output.
+- `second-brain-prompt-hint.sh` (`PreInvocation`) wraps `prompt_hint.sh` with per-turn deduplication
+  on `(initialNumSteps, sha256(lastUserInput))` in `~/.local/state/second-brain/agy/<conversationId>.prompt`.
+  Defaults to `SECOND_BRAIN_PROMPT_HINT=active` (set `0`, `off`, or `shadow` in shell env to override).
 - `second-brain-count.sh` (`PostToolUse`) counts the session's writes in
   `~/.local/state/second-brain/agy/<conversationId>.state`. It stores one letter per event, never
   the command. A write is an edit tool or a `run_command` that matches the Claude hook's regex.
@@ -68,7 +71,7 @@ Run `make antigravity-config` from the main checkout. The rendered `hooks.json` 
 paths into the checkout that ran it. A deleted worktree breaks those paths. The render warns on stderr when the checkout is a
 linked worktree or when a rendered command is not executable. The warning does not fail the render.
 
-Out of scope: `PreInvocation` and the prompt hint. `agy` has no stable transcript format, so the
+Out of scope: parsing `transcriptPath` in Stop. `agy` has no stable transcript format, so the
 Stop hook counts through `second-brain-count.sh` and never parses `transcriptPath`.
 
 ## Differences from the other harnesses

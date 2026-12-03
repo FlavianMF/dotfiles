@@ -98,13 +98,11 @@ Para recuperar uma conversa passada (sessões brutas de Claude, Codex e outros),
 destilado e o `memex` guarda o histórico. Se achar algo reutilizável, acrescente um candidato,
 sem copiar a conversa.
 
-Carregue a skill `second-brain-sync` só para destilar padrões, decisões e armadilhas ao fim de
-uma tarefa de dev, ou para o bootstrap de projeto.
+Carregue a skill `second-brain-sync` só para o bootstrap de projeto (Behavior 3).
 
 **Candidatos.** Quando o usuário corrigir você, ou você achar uma armadilha ou padrão
-reutilizável, rode `sb candidate add --kind trap|pattern|decision|concept --title "..." --summary "..."`.
-Isso enfileira um candidato e deixa o vault intacto. Só o usuário promove candidatos e roda
-`/promote`, `/evolve`, `/instinct-import` e `/prune`. Nunca ponha segredo no texto.
+reutilizável, enfileire com `sb candidate add --kind trap|pattern|decision|concept --title "..." --summary "..." --body-file -`.
+Nunca edite `20_Permanent_Notes/` diretamente nem rode `sb sync`: a consolidação (`sb consolidate`) e a manutenção (`sb garden`) rodam de forma autônoma via `vault_sync.py`. Nunca ponha segredo no texto.
 
 **Projetos.** Ao terminar uma tarefa de dev de projeto ou ao encontrar bloqueio, rode
 `sb projects update <slug> --proximo-passo "..."` (acrescente `--bloqueio "..."` se estiver bloqueado).

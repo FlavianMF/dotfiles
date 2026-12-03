@@ -13,30 +13,42 @@ command -v jq >/dev/null 2>&1 || none
 
 vault="${SECOND_BRAIN_VAULT:-$HOME/obsidian_vault}"
 hint="$vault/00_META/skills/second-brain-sync/scripts/session_hint.sh"
-[[ -f "$hint" ]] || none
+state_dir="${SECOND_BRAIN_STATE_DIR:-$HOME/.local/state/second-brain}"
+repo_root="$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." 2>/dev/null && pwd -P)"
+alert_line=""
+if [[ -f "$repo_root/lib/sb-alerts.sh" ]]; then
+    # shellcheck source=/dev/null
+    source "$repo_root/lib/sb-alerts.sh"
+    alert_line="$(sb_collect_alerts "$state_dir")"
+fi
 
 cwd="$(jq -r '.workspacePaths[0] // empty' 2>/dev/null)"
-# Sem workspace conhecido não há dica a dar: o cwd do agy é o diretório do hooks.json.
-[[ -d "$cwd" ]] || none
+out=""
+if [[ -f "$hint" && -d "$cwd" ]]; then
+    # Nome do repo principal, mesmo dentro de um worktree (mesma lógica do hook do Claude).
+    repo=""
+    if common="$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+        case "$common" in
+            */.git/modules/*) repo="$(basename "$common")" ;;
+            *) repo="$(basename "$(dirname "$common")")" ;;
+        esac
+    fi
+    [[ -z "$repo" ]] && repo="$(basename "$cwd")"
 
-# Nome do repo principal, mesmo dentro de um worktree (mesma lógica do hook do Claude).
-repo=""
-if common="$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
-    case "$common" in
-        */.git/modules/*) repo="$(basename "$common")" ;;
-        *) repo="$(basename "$(dirname "$common")")" ;;
-    esac
+    real_cwd="$(cd "$cwd" 2>/dev/null && pwd -P)"
+    real_vault="$(cd "$vault" 2>/dev/null && pwd -P)"
+    if [[ -n "$real_cwd" && "$real_cwd" != "$real_vault" && "$real_cwd" != "$real_vault"/* ]]; then
+        out="$(timeout 4 bash "$hint" "$repo" 2>/dev/null | head -n 5)"
+    fi
 fi
-[[ -z "$repo" ]] && repo="$(basename "$cwd")"
 
-# O próprio vault não precisa de dica sobre si mesmo.
-real_cwd="$(cd "$cwd" 2>/dev/null && pwd -P)"
-real_vault="$(cd "$vault" 2>/dev/null && pwd -P)"
-[[ -n "$real_cwd" && ( "$real_cwd" == "$real_vault" || "$real_cwd" == "$real_vault"/* ) ]] && none
+[[ -z "$out" && -z "$alert_line" ]] && none
 
-out="$(timeout 4 bash "$hint" "$repo" 2>/dev/null | head -n 5)"
-[[ -z "$out" ]] && none
-
-text="$(printf 'Second brain: notas do vault relacionadas a "%s" (abra só se forem relevantes à tarefa):\n%s\n' "$repo" "$out")"
+parts=()
+[[ -n "$alert_line" ]] && parts+=("$alert_line")
+if [[ -n "$out" ]]; then
+    parts+=("$(printf 'Second brain: notas do vault relacionadas a "%s" (abra só se forem relevantes à tarefa):\n%s' "$repo" "$out")")
+fi
+text="$(printf '%s\n' "${parts[@]}")"
 jq -cn --arg t "$text" '{injectSteps: [{systemMessage: {systemMessage: $t}}]}'
 exit 0

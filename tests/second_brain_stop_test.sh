@@ -29,8 +29,8 @@ transcript "$tmp/t1" 5
 out="$(fire s1 "$tmp/t1")"
 [[ "$out" == *'"decision":"block"'* && "$out" == *"second brain"* ]] && got=lembra || got=silencio
 expect "5 edições sem sync lembram" "$got" lembra
-[[ "$out" == *"sb.py candidate add"* ]] && got=cita || got=nao
-expect "o lembrete cita sb.py candidate add" "$got" cita
+[[ "$out" == *"sb candidate add --body-file -"* ]] && got=cita || got=nao
+expect "o lembrete cita sb candidate add --body-file -" "$got" cita
 
 out="$(fire s1 "$tmp/t1")"; expect "lembra só uma vez por sessão" "$out" ""
 
@@ -54,5 +54,9 @@ expect "texto injetado (AGENTS.md) não silencia" "$got" lembra
 
 transcript "$tmp/t7" 5 "$(bash_line 'python3 sb.py candidate add --kind trap')"
 expect "candidate add real silencia" "$(fire s7 "$tmp/t7")" ""
+
+: >"$tmp/t8"
+for i in 1 2 3 4 5; do bash_line 'ls -la >/dev/null 2>&1' >>"$tmp/t8"; echo >>"$tmp/t8"; done
+expect "redirecionamento /dev/null não conta como escrita" "$(fire s8 "$tmp/t8")" ""
 
 [[ $fail -eq 0 ]] && echo "ok" || exit 1

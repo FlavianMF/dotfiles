@@ -28,10 +28,19 @@ if common="$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/
     esac
 fi
 [[ -z "$repo" ]] && repo="$(basename "$cwd")"
-# O próprio vault não precisa de dica sobre si mesmo.
-# Caminho exato ou filho: um irmão como ~/obsidian_vault2 não casa.
 real_cwd="$(cd "$cwd" 2>/dev/null && pwd -P)"
 real_vault="$(cd "$vault" 2>/dev/null && pwd -P)"
+state_dir="${SECOND_BRAIN_STATE_DIR:-$HOME/.local/state/second-brain}"
+
+repo_root="$(cd "$(dirname "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." 2>/dev/null && pwd -P)"
+alert_line=""
+if command -v jq >/dev/null 2>&1 && [[ -f "$repo_root/lib/sb-alerts.sh" ]]; then
+    # shellcheck source=/dev/null
+    source "$repo_root/lib/sb-alerts.sh"
+    alert_line="$(sb_collect_alerts "$state_dir")"
+fi
+[[ -n "$alert_line" ]] && printf '%s\n' "$alert_line"
+
 [[ -n "$real_cwd" && ( "$real_cwd" == "$real_vault" || "$real_cwd" == "$real_vault"/* ) ]] && exit 0
 
 out="$(timeout 4 bash "$hint" "$repo" 2>/dev/null | head -n 5)"

@@ -1,6 +1,5 @@
 #!/bin/bash
-# Testes TDD de bin/sb-nightly-triage
-# Uso: bash tests/sb_nightly_triage_test.sh
+# Testes TDD do wrapper bin/sb-nightly-triage e units systemd sb-triage/sb-garden
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,21 +26,11 @@ has() {
 }
 
 SB_TRIAGE="$ROOT/bin/sb-nightly-triage"
-if [[ ! -f "$SB_TRIAGE" ]]; then
-    echo "❌ FALHA: bin/sb-nightly-triage não existe"
-    exit 1
-fi
+[[ -x "$SB_TRIAGE" ]] || { echo "❌ FALHA: bin/sb-nightly-triage não executável"; exit 1; }
 
-# ==============================================================================
-# 1. Testes de Ajuda e Validação de Argumentos
-# ==============================================================================
 out_help="$(bash "$SB_TRIAGE" --help 2>&1)"
-has "help exibe uso" "Uso: sb-nightly-triage" "$out_help"
-has "help lista --dry-run" "--dry-run" "$out_help"
-has "help lista --limit" "--limit" "$out_help"
-has "help lista --vault-path" "--vault-path" "$out_help"
-has "help lista --queue-file" "--queue-file" "$out_help"
-has "help lista --skip-power" "--skip-power" "$out_help"
+has "help cita sb consolidate" "sb consolidate" "$out_help"
+has "help cita --unattended" "--unattended" "$out_help"
 
 rc=0
 bash "$SB_TRIAGE" --arg-invalido >/dev/null 2>&1 || rc=$?
@@ -51,197 +40,65 @@ rc=0
 bash "$SB_TRIAGE" --limit abc >/dev/null 2>&1 || rc=$?
 expect "limit não numérico sai com 2" "$rc" "2"
 
-# ==============================================================================
-# 2. Fila Vazia
-# ==============================================================================
-mock_state="$tmp/state_empty"
-mkdir -p "$mock_state"
-touch "$mock_state/queue.jsonl"
-touch "$mock_state/review.jsonl"
-mock_vault="$tmp/vault_empty"
-mkdir -p "$mock_vault/00_Inbox"
+# Mock vault com sb.py fake que grava os argumentos recebidos
+mock_vault="$tmp/vault"
+mkdir -p "$mock_vault/00_META/skills/second-brain-sync/scripts"
+sb_log="$tmp/sb_args.log"
+cat >"$mock_vault/00_META/skills/second-brain-sync/scripts/sb.py" <<MOCK_SB
+import sys
+from pathlib import Path
+Path("$sb_log").write_text(" ".join(sys.argv[1:]) + "\\n", encoding="utf-8")
+MOCK_SB
 
-rc=0
-out_empty="$(bash "$SB_TRIAGE" --skip-power --queue-file "$mock_state/queue.jsonl" --vault-path "$mock_vault" 2>&1)" || rc=$?
-expect "fila vazia sai com 0" "$rc" "0"
-has "fila vazia loga aviso" "Nenhum candidato pendente" "$out_empty"
-
-# ==============================================================================
-# 3. Dry-Run e Filtragem de Revisados
-# ==============================================================================
-mock_state_dry="$tmp/state_dry"
-mkdir -p "$mock_state_dry"
-mock_queue="$mock_state_dry/queue.jsonl"
-mock_review="$mock_state_dry/review.jsonl"
-
-cat << 'JSONL' > "$mock_queue"
-{"id":"cand-001","kind":"concept","title":"Nota Conceito 1","summary":"Resumo 1","created":"2026-11-09"}
-{"id":"cand-002","kind":"trap","title":"Nota Armadilha 2","summary":"Resumo 2","created":"2026-11-09"}
-{"id":"cand-003","kind":"pattern","title":"Nota Padrao 3","summary":"Resumo 3","created":"2026-11-09"}
-JSONL
-
-# Marca cand-002 como já revisado
-echo '{"id":"cand-002","decision":"applied"}' > "$mock_review"
-
-export SECOND_BRAIN_STATE_DIR="$mock_state_dry"
-out_dry="$(bash "$SB_TRIAGE" --dry-run --limit 10 --vault-path "$mock_vault" 2>&1)"
-has "dry-run processa cand-001" "cand-001" "$out_dry"
-has "dry-run processa cand-003" "cand-003" "$out_dry"
-if grep -q "cand-002" <<<"$out_dry"; then
-    echo "❌ FALHA: cand-002 (já revisado) não foi filtrado no dry-run"
-    fail=1
-else
-    echo "✅ PASSOU: candidato revisado (cand-002) foi filtrado corretamente"
-fi
-has "dry-run conclui com mensagem" "Dry-run concluído com sucesso" "$out_dry"
-
-# ==============================================================================
-# 4. Limite Respeitado (--limit)
-# ==============================================================================
-out_limit="$(bash "$SB_TRIAGE" --dry-run --limit 1 --vault-path "$mock_vault" 2>&1)"
-has "limit 1 inclui cand-001" "cand-001" "$out_limit"
-if grep -q "cand-003" <<<"$out_limit"; then
-    echo "❌ FALHA: limit 1 incluiu mais itens do que o esperado"
-    fail=1
-else
-    echo "✅ PASSOU: flag --limit 1 respeitada"
-fi
-
-# ==============================================================================
-# 5. Fluxo Completo: Mocks de pc-ctl e llm-batch + Geração em 00_Inbox
-# ==============================================================================
-mock_bin="$tmp/mock_bin"
+mock_bin="$tmp/bin"
 mkdir -p "$mock_bin"
-
 power_log="$tmp/power.log"
-cat << 'MOCK_PC_CTL' > "$mock_bin/pc-ctl"
+cat >"$mock_bin/pc-ctl" <<MOCK_PC
 #!/usr/bin/env bash
-echo "$@" >> "$MOCK_POWER_LOG"
+echo "\$@" >> "$power_log"
+[[ "\${MOCK_PC_FAIL_RESTORE:-0}" == "1" && "\$*" == *"balanced"* ]] && exit 1
 exit 0
-MOCK_PC_CTL
+MOCK_PC
 chmod +x "$mock_bin/pc-ctl"
 
-cat << 'MOCK_LLM_BATCH' > "$mock_bin/llm-batch"
-#!/usr/bin/env bash
-out_dir=""
-queue_dir=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --out-dir) out_dir="$2"; shift 2 ;;
-        --queue-dir) queue_dir="$2"; shift 2 ;;
-        *) shift ;;
-    esac
-done
-
-for job in "$queue_dir"/*.json; do
-    [[ -f "$job" ]] || continue
-    jid="$(jq -r '.id' "$job")"
-    jout="$out_dir/$jid"
-    mkdir -p "$jout"
-    cat << NOTE > "$jout/raw_output.txt"
----
-title: Mock Nota $jid
-type: concept
-tags: [test, mock]
-created: 2026-11-09
-summary: Resumo gerado via mock para $jid
-confidence: low
----
-
-# Mock Nota $jid
-
-## Contexto
-Contexto gerado pelo modelo local na GPU RTX 5050.
-
-## Detalhes
-Detalhes estruturados da nota.
-NOTE
-    touch "$jout/SUCCESS"
-done
-exit 0
-MOCK_LLM_BATCH
-chmod +x "$mock_bin/llm-batch"
-
 export PC_CTL_BIN="$mock_bin/pc-ctl"
-export LLM_BATCH_BIN="$mock_bin/llm-batch"
-export MOCK_POWER_LOG="$power_log"
+export SECOND_BRAIN_STATE_DIR="$tmp/state"
 
-mock_vault_run="$tmp/vault_run"
-inbox_dir="$mock_vault_run/00_Inbox"
-mkdir -p "$inbox_dir"
+# 1. Dry-run não aciona pc-ctl e omite --apply
+: >"$power_log"
+bash "$SB_TRIAGE" --dry-run --limit 7 --vault-path "$mock_vault" >/dev/null
+expect "dry-run não altera energia" "$(wc -l <"$power_log" | tr -d ' ')" "0"
+has "dry-run chama consolidate sem --apply" "consolidate --vault-path $mock_vault --limit 7 --profile coder7b" "$(cat "$sb_log")"
+if grep -q -- "--apply" "$sb_log"; then
+    echo "❌ FALHA: dry-run passou --apply"
+    fail=1
+else
+    echo "✅ PASSOU: dry-run omitiu --apply"
+fi
 
+# 2. --unattended em bateria registra skipped-battery e sai 0
 rc=0
-out_run="$(bash "$SB_TRIAGE" --vault-path "$mock_vault_run" 2>&1)" || rc=$?
-expect "execução com mocks sai com 0" "$rc" "0"
+SB_AC_STATUS=Discharging bash "$SB_TRIAGE" --unattended --vault-path "$mock_vault" >/dev/null || rc=$?
+expect "unattended em bateria sai 0" "$rc" "0"
+has "unattended em bateria registra skipped-battery" "skipped-battery" "$(cat "$SECOND_BRAIN_STATE_DIR/maintenance.jsonl")"
 
-# Verifica transição de energia em power.log
-has "pc-ctl elevou energia para llm-boost" "power-mode llm-boost --ttl 2h" "$(cat "$power_log" 2>/dev/null || echo "")"
-has "pc-ctl restaurou energia para balanced" "power-mode balanced" "$(cat "$power_log" 2>/dev/null || echo "")"
+# 3. --apply com pc-ctl elevando e restaurando energia
+: >"$power_log"
+SB_AC_STATUS=Online bash "$SB_TRIAGE" --unattended --limit 15 --vault-path "$mock_vault" >/dev/null
+has "apply chama consolidate --apply --unattended" "--apply --unattended" "$(cat "$sb_log")"
+has "pc-ctl elevou para llm-boost" "power-mode llm-boost --ttl 2h" "$(cat "$power_log")"
+has "pc-ctl restaurou para balanced" "power-mode balanced" "$(cat "$power_log")"
 
-# Verifica se os arquivos foram criados no 00_Inbox
-nota_cand1="$(find "$inbox_dir" -name "cand-001*.md" | head -n1)"
-nota_cand3="$(find "$inbox_dir" -name "cand-003*.md" | head -n1)"
+# 4. Falha ao restaurar energia registra power-restore-failed
+MOCK_PC_FAIL_RESTORE=1 SB_AC_STATUS=Online bash "$SB_TRIAGE" --vault-path "$mock_vault" >/dev/null 2>&1 || true
+has "falha ao restaurar registra power-restore-failed" "power-restore-failed" "$(cat "$SECOND_BRAIN_STATE_DIR/maintenance.jsonl")"
 
-if [[ -f "$nota_cand1" ]]; then
-    echo "✅ PASSOU: nota para cand-001 gerada em $nota_cand1"
-    has "frontmatter contém title" "title:" "$(cat "$nota_cand1")"
-    has "frontmatter contém confidence low" "confidence: low" "$(cat "$nota_cand1")"
-    has "frontmatter contém provenance" "provenance: sb-nightly-triage" "$(cat "$nota_cand1")"
-else
-    echo "❌ FALHA: nota para cand-001 não foi criada em 00_Inbox"
-    fail=1
-fi
-
-if [[ -f "$nota_cand3" ]]; then
-    echo "✅ PASSOU: nota para cand-003 gerada em $nota_cand3"
-else
-    echo "❌ FALHA: nota para cand-003 não foi criada em 00_Inbox"
-    fail=1
-fi
-
-# ==============================================================================
-# 6. Restauração de Energia em Caso de Erro (Trap EXIT)
-# ==============================================================================
-mock_state_fail="$tmp/state_fail"
-mkdir -p "$mock_state_fail"
-cat << 'JSONL' > "$mock_state_fail/queue.jsonl"
-{"id":"cand-fail-999","kind":"concept","title":"Nota Falha","summary":"Resumo Falha","created":"2026-11-09"}
-JSONL
-touch "$mock_state_fail/review.jsonl"
-export SECOND_BRAIN_STATE_DIR="$mock_state_fail"
-
-power_log_fail="$tmp/power_fail.log"
-export MOCK_POWER_LOG="$power_log_fail"
-
-mock_vault_fail="$tmp/vault_fail"
-mkdir -p "$mock_vault_fail/00_Inbox"
-
-cat << 'MOCK_FAIL_LLM_BATCH' > "$mock_bin/llm-batch"
-#!/usr/bin/env bash
-out_dir=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --out-dir) out_dir="$2"; shift 2 ;;
-        *) shift ;;
-    esac
+# 5. Units systemd existem e carregam EnvironmentFile opcional
+for unit in sb-triage.service sb-triage.timer sb-garden.service sb-garden.timer; do
+    [[ -f "$ROOT/systemd/user/$unit" ]] || { echo "❌ FALHA: faltou systemd/user/$unit"; fail=1; }
 done
-# Simula que o job falhou
-mkdir -p "$out_dir/cand-fail-999"
-echo "OOM on GPU" > "$out_dir/cand-fail-999/FAILED"
-exit 1
-MOCK_FAIL_LLM_BATCH
+has "sb-triage.service usa EnvironmentFile=-" "EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env" "$(cat "$ROOT/systemd/user/sb-triage.service")"
+has "sb-garden.service usa EnvironmentFile=-" "EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env" "$(cat "$ROOT/systemd/user/sb-garden.service")"
 
-rc_fail=0
-bash "$SB_TRIAGE" --vault-path "$mock_vault_fail" >/dev/null 2>&1 || rc_fail=$?
-expect "falha no llm-batch resulta em erro no sb-nightly-triage" "$rc_fail" "1"
-has "energia elevada para llm-boost antes de falhar" "power-mode llm-boost --ttl 2h" "$(cat "$power_log_fail" 2>/dev/null || echo "")"
-has "energia restaurada para balanced mesmo após falha" "power-mode balanced" "$(cat "$power_log_fail" 2>/dev/null || echo "")"
-
-echo
-if [[ "$fail" -eq 0 ]]; then
-    echo "🎉 Todos os testes de sb-nightly-triage passaram com sucesso!"
-    exit 0
-else
-    echo "❌ Existem falhas nos testes de sb-nightly-triage."
-    exit 1
-fi
+[[ "$fail" -eq 0 ]] && echo "🎉 sb_nightly_triage_test: ok"
+exit "$fail"
