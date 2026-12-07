@@ -4,10 +4,6 @@
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "SECOND_BRAIN_HOOKS": "1",
     "SECOND_BRAIN_PROMPT_HINT": "active",
-    "JEV_MODE_E": "shadow",
-    "ECC_HOOK_PROFILE": "strict",
-    "ECC_OBSERVE_SKIP_PATHS": "observer-sessions,.claude-mem,secrets,.ssh,.aws",
-    "ECC_INSTINCT_CONFIDENCE_THRESHOLD": "1",
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"
   },
   "permissions": {
@@ -40,34 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" SessionStart",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "bash \"$HOME/.claude/hooks/second-brain-session-start.sh\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/ecc-session-start.sh\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/traycer-epic-context.sh\"",
             "timeout": 5
           }
         ]
@@ -97,33 +66,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" UserPromptSubmit",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/jev-e.sh\"",
-            "timeout": 2
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "JEV_ROUTE_HOOK_MODE=active bash \"$HOME/.claude/hooks/jev-route.sh\"",
-            "timeout": 3
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "bash \"$HOME/.claude/hooks/second-brain-prompt-hint.sh\"",
             "timeout": 2
           }
@@ -139,36 +81,9 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" PreToolUse",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" Notification",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/format-typecheck.sh\"",
-            "timeout": 120
-          },
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/second-brain-observe.sh\" stop",
@@ -178,17 +93,6 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/second-brain-stop.sh\"",
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" SessionEnd",
-            "timeout": 5
           }
         ]
       }

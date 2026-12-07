@@ -54,5 +54,5 @@ fi
         '{ts:$ts, session_id:$s, class:$c}' >>"$logdir/router.jsonl"
 ) >/dev/null 2>&1 || true
 
-jq -cn --arg k "$kind" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: ("Router de tokens (" + $k + "): delegue a localização/leitura ampla a um subagente de modelo menor (Explore, cavecrew-investigator ou cavecrew-builder) e traga só a conclusão, sem o dump. Ignore se o pedido exigir julgamento.")}}'
+jq -cn --arg k "$kind" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: ("Router de tokens (" + $k + "): delegue a localização/leitura ampla a um subagente de modelo menor, como Explore, e traga só a conclusão, sem o dump. Ignore se o pedido exigir julgamento.")}}'
 exit 0
