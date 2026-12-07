@@ -15,7 +15,7 @@ command -v jq >/dev/null 2>&1 || done_
 
 # Mesma regex do hook Claude (claude/hooks/second-brain-stop.sh), ignorando redirecionamentos para /dev/null.
 bash_write='(^|[;&|[:space:]])(sed[[:space:]]+-[a-zA-Z]*i|tee|git[[:space:]]+(commit|mv|rm)|cp|mv|rm|install|chmod|patch)([[:space:]]|$)|python3?[[:space:]]+-([[:space:]]|$)|[^<>=-]>>?[[:space:]]*[^&[:space:]]'
-synced_re='vault_sync\.py|(sb|sb\.py) (sync|candidate add)'
+synced_re='vault_sync\.py|(^|[[:space:]/])sb(\.py)?[[:space:]]+(sync|candidate[[:space:]]+add)'
 edit_tools='^(write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|apply_patch|create_file|delete_file|edit_notebook)$'
 
 IFS=$'\t' read -r session tool cmd < <(

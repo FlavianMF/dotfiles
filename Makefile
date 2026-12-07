@@ -1,4 +1,4 @@
-.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-maintenance-timers sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update ecc-on ecc-off ecc-status ecc-auto plugins-auto plugins-status ecc-observer-config ecc-rules test ccr-install ccr-update traycer-install traycer-update obsidian-install obsidian-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
+.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-maintenance-timers sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update ecc-on ecc-off ecc-status ecc-auto plugins-auto plugins-status ecc-observer-config ecc-rules test ccr-install ccr-update traycer-install traycer-update obsidian-install obsidian-update handy-install handy-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
 
 AGENTSHIELD_VERSION := 1.6.0
 AUDIT_PATH ?= $(CURDIR)
@@ -37,6 +37,8 @@ help:
 	@echo "  make traycer-update   - Baixa o build atual e regrava traycer/SHA256 (revise o diff antes de instalar)"
 	@echo "  make obsidian-install - Instala o Obsidian (AppImage conferido por obsidian/SHA256) e registra ~/obsidian_vault"
 	@echo "  make obsidian-update [VERSION=x.y.z] - Fixa a release (padrão: latest) em obsidian/VERSION + SHA256 (revise o diff antes de instalar)"
+	@echo "  make handy-install    - Instala o Handy (no Windows via WSL2 ou .deb no Linux; aceita EXE=..., DEB=..., FORCE=1)"
+	@echo "  make handy-update [VERSION=x.y.z] - Fixa a release do Handy em handy/VERSION + SHA256"
 	@echo "  make antigravity-install - Instala o Antigravity CLI (agy) em ~/.local/bin, sha512 do manifesto conferido"
 	@echo "  make antigravity-config  - Reaplica MCPs, permissões, skills e hooks do agy em ~/.gemini (merge, não link)"
 	@echo "  make herdr-install    - Instala o Herdr (multiplexador para agentes) em ~/.local/bin"
@@ -141,9 +143,9 @@ audit:
 	npx -y ecc-agentshield@$(AGENTSHIELD_VERSION) scan --path $(AUDIT_PATH)
 
 lint:
-	@for f in install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/ecc-detect.sh claude/plugins-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh traycer/install.sh traycer/install_guide.sh traycer/install_agy_wrapper.sh obsidian/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh; do bash -n "$$f" || exit 1; done
+	@for f in install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/ecc-detect.sh claude/plugins-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh traycer/install.sh traycer/install_guide.sh traycer/install_agy_wrapper.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; do bash -n "$$f" || exit 1; done
 	@if command -v zsh >/dev/null; then zsh -n zsh/ecc-auto.zsh || exit 1; zsh -n zsh/ccr.zsh || exit 1; zsh -n zsh/harness2.zsh || exit 1; fi
-	@if command -v shellcheck >/dev/null; then shellcheck -S warning install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/ecc-detect.sh claude/plugins-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh traycer/install.sh traycer/install_guide.sh traycer/install_agy_wrapper.sh obsidian/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh; else echo "shellcheck não instalado (componente shellcheck do install.sh)"; fi
+	@if command -v shellcheck >/dev/null; then shellcheck -S warning install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/ecc-detect.sh claude/plugins-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh traycer/install.sh traycer/install_guide.sh traycer/install_agy_wrapper.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; else echo "shellcheck não instalado (componente shellcheck do install.sh)"; fi
 	@for f in claude/settings.json claude/plugins.lock.json opencode/opencode.json antigravity/*.json; do jq empty "$$f" || exit 1; done
 	@python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' codex/config.base.toml codex/yolo.config.toml herdr/config.toml
 	@python3 -m py_compile codex/render_config.py opencode/render_agents.py
@@ -168,6 +170,12 @@ obsidian-install:
 
 obsidian-update:
 	./obsidian/install.sh --update $(VERSION)
+
+handy-install:
+	./handy/install.sh $(if $(EXE),--exe "$(EXE)") $(if $(DEB),--deb "$(DEB)") $(if $(FORCE),--force)
+
+handy-update:
+	./handy/install.sh --update $(VERSION)
 
 antigravity-install:
 	./antigravity/install.sh
@@ -200,7 +208,7 @@ harness2-update:
 
 BENCH ?= jb
 harness2-check:
-	@if command -v harness2-check >/dev/null 2>&1; then harness2-check --bench $(BENCH); elif [[ -x "$$HOME/projetos_harness/harness2/.venv/bin/harness2-check" ]]; then "$$HOME/projetos_harness/harness2/.venv/bin/harness2-check" --bench $(BENCH); else echo "harness2-check não encontrado. Execute 'make harness2-install' primeiro."; exit 1; fi
+	@if command -v harness2-check >/dev/null 2>&1; then harness2-check --bench $(BENCH); elif [[ -x "$$HOME/projetos/agents/harness/harness2/.venv/bin/harness2-check" ]]; then "$$HOME/projetos/agents/harness/harness2/.venv/bin/harness2-check" --bench $(BENCH); else echo "harness2-check não encontrado. Execute 'make harness2-install' primeiro."; exit 1; fi
 
 test:
 	@for t in tests/*_test.sh; do echo "== $$t"; bash "$$t" </dev/null || exit 1; done

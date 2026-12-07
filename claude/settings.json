@@ -166,15 +166,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.tmux/plugins/tmux-claude-monitor/hooks/claude-state.sh\" Stop",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "bash \"$HOME/.claude/hooks/format-typecheck.sh\"",
             "timeout": 120
           },
@@ -186,11 +177,6 @@
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/second-brain-stop.sh\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/traycer-handoff-stop.sh\"",
             "timeout": 10
           }
         ]
@@ -277,18 +263,15 @@
   },
   "enabledPlugins": {
     "caveman@caveman": false,
-    "figma@claude-plugins-official": false,
     "fast-jev-compaction@fast-jev-compaction": true,
-    "typesafe@typesafe-ai": true,
     "mattpocock-skills@claude-plugins-official": true,
     "impeccable@impeccable": false,
-    "github@claude-plugins-official": false,
     "playwright@claude-plugins-official": true,
     "ste80@ste80": true,
     "ecc@ecc": false,
     "effortless@effortless": true,
-    "humanizer@humanizer": true,
-    "cockpit@cockpit": true
+    "cockpit@cockpit": true,
+    "cc-plugin-promos@builtin": false
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -337,19 +320,22 @@
       "source": {
         "source": "github",
         "repo": "HeyCubit/effortless"
-      }
+      },
+      "autoUpdate": false
     },
     "humanizer": {
       "source": {
         "source": "github",
         "repo": "blader/humanizer"
-      }
+      },
+      "autoUpdate": false
     },
     "cockpit": {
       "source": {
         "source": "github",
         "repo": "quaresc/cockpit"
-      }
+      },
+      "autoUpdate": false
     }
   },
   "effortLevel": "xhigh",
@@ -420,7 +406,7 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: software development",
-      "**Trusted repo**: The git repository the agent started in (/home/flv/projetos_claude) — no remotes configured, so no remote scope to extend trust to",
+      "**Trusted repo**: The git repository the agent started in (/home/flv/projetos/agents/claude) — no remotes configured, so no remote scope to extend trust to",
       "**Org-specific CLIs**: None configured"
     ]
   }

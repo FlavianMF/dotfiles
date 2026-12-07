@@ -1,10 +1,10 @@
 #!/bin/bash
 # Instala e reconcilia o Harness² (Recursive Agent Harnessing Framework).
-# Repositório padrão: ~/projetos_harness/harness2
+# Repositório padrão: ~/projetos/agents/harness/harness2
 # Uso: harness2/install.sh [--dry-run] [--force] [--update] [--help]
 set -euo pipefail
 
-HARNESS2_HOME="${HARNESS2_HOME:-$HOME/projetos_harness/harness2}"
+HARNESS2_HOME="${HARNESS2_HOME:-$HOME/projetos/agents/harness/harness2}"
 HARNESS2_REPO_URL="${HARNESS2_REPO_URL:-https://github.com/google-research/harness2.git}"
 BIN_DIR="${HARNESS2_BIN_DIR:-$HOME/.local/bin}"
 BINS=(harness2 harness2-setup harness2-check harness2-demo harness2-judge harness2-report harness2-bridge)
@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
 Uso: harness2/install.sh [opções]
 
 Instala ou reconcilia o Harness² (Recursive Agent Harnessing Framework)
-em ~/projetos_harness/harness2 com ambiente Python e links em ~/.local/bin.
+em ~/projetos/agents/harness/harness2 com ambiente Python e links em ~/.local/bin.
 
 Opções:
   --dry-run    Apenas exibe as ações de instalação sem alterar arquivos

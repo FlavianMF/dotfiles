@@ -3,8 +3,8 @@
 #
 # Equivalente agy de claude/hooks/second-brain-note-opened.sh, com o mesmo formato de saída em
 # ${SECOND_BRAIN_STATE_DIR:-~/.local/state/second-brain} (0600), sem repetir linha:
-#   <conversationId>.opened  caminho relativo das notas abertas por view_file.
-#   <conversationId>.used    uma linha "<tipo>\t<alvo>": read (view_file, ou cat/head/tail/sed/bat/
+#   <conversationId>.opened  caminho relativo das notas abertas por read_file/view_file.
+#   <conversationId>.used    uma linha "<tipo>\t<alvo>": read (read_file/view_file, ou cat/head/tail/sed/bat/
 #                            less/rg/grep com o caminho da nota no run_command) e search (sb search,
 #                            ou rg/grep/find/fd/ag sobre o vault).
 # Ignora arquivos fora do vault, não-.md e os manifests. Liga por padrão; SECOND_BRAIN_HOOKS=0
@@ -20,7 +20,7 @@ vault="${vault%/}"
 
 input="$(cat)"
 IFS=$'\t' read -r session tool file < <(
-    printf '%s' "$input" | jq -r '[(.conversationId // "-"), (.toolCall.name // "-"), ((.toolCall.args.AbsolutePath // .toolCall.args.absolute_path // "-") | gsub("[\t\n]"; " "))] | @tsv' 2>/dev/null
+    printf '%s' "$input" | jq -r '[(.conversationId // "-"), (.toolCall.name // "-"), ((.toolCall.args.Path // .toolCall.args.path // .toolCall.args.AbsolutePath // .toolCall.args.absolute_path // .toolCall.args.TargetFile // "-") | gsub("[\t\n]"; " "))] | @tsv' 2>/dev/null
 )
 session="${session//[^A-Za-z0-9_-]/}"
 [[ -n "$session" ]] || done_
@@ -46,7 +46,7 @@ note_rel() {
 }
 
 case "$tool" in
-view_file)
+read_file|view_file)
     rel="$(note_rel "$file")" || done_
     append_once "$opened" "$rel"
     append_once "$used" "read	$rel"
@@ -64,6 +64,7 @@ run_command)
     if printf '%s' "$cmd" | grep -qE '(^|[^[:alnum:]_])(cat|head|tail|sed|bat|less|more|nl|awk|rg|grep)([[:space:]]|$)'; then
         while IFS= read -r hit; do
             [[ -n "$hit" ]] || continue
+            # shellcheck disable=SC2088
             case "$hit" in
             "$vault"/*) abs="$hit" ;;
             "~/"*) abs="$HOME/${hit#\~/}" ;;

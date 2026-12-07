@@ -28,11 +28,11 @@ only checks that the download matches what the manifest says.
 | Permissions | `antigravity/settings.base.json` | `~/.gemini/antigravity-cli/settings.json` | merge (agy persists grants there) |
 
 `render_config.sh` keeps keys that exist only on the machine and unions the
-`permissions.deny`/`ask` arrays. It never removes a rule, so delete retired ones by hand.
+`permissions.deny`/`ask`/`allow` arrays. It never removes a rule, so delete retired ones by hand.
 
-## Second brain hooks
+## Second brain and quality hooks
 
-Four hooks port the Claude ones. A fifth script, `second-brain-observe.sh`, stays off. The scripts stay in `antigravity/hooks/` and are not copied.
+Five second-brain hooks and one optional format/typecheck hook run from `antigravity/hooks/`:
 
 - `second-brain-session-start.sh` (`SessionStart`) injects the vault notes for the repo of
   `workspacePaths[0]` and alerts on maintenance/sync/budget failures. It prints `{"injectSteps":[...]}`, or `{}` when there is no output.
@@ -43,10 +43,15 @@ Four hooks port the Claude ones. A fifth script, `second-brain-observe.sh`, stay
   `~/.local/state/second-brain/agy/<conversationId>.state`. It stores one letter per event, never
   the command. A write is an edit tool or a `run_command` that matches the Claude hook's regex.
   A `run_command` with `vault_sync.py`, `sb.py sync` or `sb.py candidate add` marks the session as synced.
+- `second-brain-note-opened.sh` (`PostToolUse`) updates note-open tracking.
+- `second-brain-observe.sh` (`PostToolUse` and `Stop` with `stop`) logs tool call metadata via
+  `sb.py observe record` (mapping `read_file`/`view_file` to `Read`) and runs `sb.py observe summarize` on stop.
 - `second-brain-stop.sh` (`Stop`) reminds you once per session to queue candidates. It acts only
   on a normal end (`terminationReason` is `NO_TOOL_CALL`), with at least `SECOND_BRAIN_MIN_EDITS`
   writes (default 5) and no sync. It prints `{"decision":"continue","reason":...}`, so `agy` answers
   the reminder before it stops. It deletes state files older than 7 days.
+- `format-typecheck.sh` (`Stop`) runs project format/typecheck commands when `CLAUDE_FORMAT_TYPECHECK=1`
+  is set in the environment or `.claude/settings.local.json`. Off by default.
 
 ## Cockpit title hook
 
@@ -59,13 +64,7 @@ new conversation shows its number until the first `Stop`. The hook prints `{}` a
 `COCKPIT_AGY_NAMES=0` turns it off.
 
 The hooks run by default, because `agy` has no `env` block in its settings. Set
-`SECOND_BRAIN_HOOKS=0` in your shell to turn all of them off.
-
-`second-brain-observe.sh` (`PostToolUse`) is not in `hooks.base.json`. It logs through
-`sb.py observe record`, but nothing summarizes the log in `agy`. The `observe.py` rules also match
-only the Claude tool name `Read`, and `agy` sends `read_file`. Turn it on after a full port:
-map `read_file` to `Read` and call `sb.py observe summarize` from the Stop hook. The script and
-its tests stay in the repo until then.
+`SECOND_BRAIN_HOOKS=0` in your shell to turn all of them off (or `SB_OBSERVE=0` for `second-brain-observe.sh`).
 
 Run `make antigravity-config` from the main checkout. The rendered `hooks.json` holds absolute
 paths into the checkout that ran it. A deleted worktree breaks those paths. The render warns on stderr when the checkout is a

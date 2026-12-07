@@ -146,7 +146,7 @@ docker run -it dev-env
 - **Codex**: edite `codex/config.base.toml`, rode `make harness` e confira `make codex-drift`.
   Perfil sem sandbox: `codex --profile yolo`.
 - **Harness²** (componente `harness2`, desligado): `./install.sh --with=harness2` ou `make harness2-install`.
-  Clona o framework de recursive agent harnessing (Google Research) em `~/projetos_harness/harness2`,
+  Clona o framework de recursive agent harnessing (Google Research) em `~/projetos/agents/harness/harness2`,
   gerencia o venv Python 3.12+ com `uv` e expõe executáveis em `~/.local/bin` (`harness2`, `harness2-setup`,
   `harness2-check`, `harness2-demo`, `harness2-judge`, `harness2-report`, `harness2-bridge`). Configure
   `secrets/harness2.env` (a partir de `secrets/harness2.env.example`) e teste com `make harness2-check`.
@@ -166,11 +166,11 @@ docker run -it dev-env
   GAN planner/generator/evaluator etc.) e regras por linguagem que só carregam quando o
   Claude lê um arquivo daquela extensão. Para atualizar o ECC, siga `vendor/ecc/SOURCE.md`.
 - **Jev tools** (componente `jev`, desligado): `./install.sh --harness-only --with=jev` clona
-  e compila `~/projetos_claude/jev-workflow` (repo privado). O hook `jev-e.sh`
+  e compila `~/projetos/agents/claude/jev-workflow` (repo privado). O hook `jev-e.sh`
   (UserPromptSubmit) já vem ligado em `claude/settings.json` em **modo sombra**
   (`JEV_MODE_E=shadow`): sugere uma skill, grava só em `~/.local/state/jev-tools/log.jsonl` e
   não escreve nada para o modelo; sem o build ele não faz nada. Desligar na hora:
-  `JEV_TOOL_E=0` (em `.claude/settings.local.json`) ou `node ~/projetos_claude/jev-workflow/dist/cli.js off`.
+  `JEV_TOOL_E=0` (em `.claude/settings.local.json`) ou `node ~/projetos/agents/claude/jev-workflow/dist/cli.js off`.
   Promover a ativo é trocar `JEV_MODE_E` para `active` (só depois do critério da etapa 8 do plano).
 - **ECC completo por projeto** (plugin `ecc@ecc`: 387 skills/commands, 68 agents): fica
   instalado e **desligado** no `claude/settings.json`, porque custa ~45k tokens em toda

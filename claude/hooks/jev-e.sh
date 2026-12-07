@@ -8,7 +8,7 @@
 # nada e sai 0. Nunca bloqueia o prompt.
 #
 # Env (todas opcionais):
-#   JEV_WORKFLOW_HOME   checkout do jev-workflow (padrão ~/projetos_claude/jev-workflow)
+#   JEV_WORKFLOW_HOME   checkout do jev-workflow (padrão ~/projetos/agents/claude/jev-workflow)
 #   JEV_TOOLS=0 | JEV_TOOL_E=0 | arquivo DISABLED em $JEV_STATE_DIR  desligam (vale sem reiniciar)
 #   JEV_MODE_E / JEV_MODE   shadow (padrão) | active
 #   JEV_E_TIMEOUT_MS    teto do processo inteiro (padrão 1000)
@@ -20,7 +20,7 @@ off "${JEV_TOOLS:-}" && exit 0
 off "${JEV_TOOL_E:-}" && exit 0
 [[ -e "${JEV_STATE_DIR:-$HOME/.local/state/jev-tools}/DISABLED" ]] && exit 0
 
-cli="${JEV_WORKFLOW_HOME:-$HOME/projetos_claude/jev-workflow}/dist/cli.js"
+cli="${JEV_WORKFLOW_HOME:-$HOME/projetos/agents/claude/jev-workflow}/dist/cli.js"
 [[ -f "$cli" ]] || exit 0
 command -v node >/dev/null 2>&1 || exit 0
 

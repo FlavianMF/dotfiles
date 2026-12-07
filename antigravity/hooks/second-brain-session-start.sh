@@ -22,7 +22,8 @@ if [[ -f "$repo_root/lib/sb-alerts.sh" ]]; then
     alert_line="$(sb_collect_alerts "$state_dir")"
 fi
 
-cwd="$(jq -r '.workspacePaths[0] // empty' 2>/dev/null)"
+input="$(cat)"
+cwd="$(printf '%s' "$input" | jq -r '.workspacePaths[0] // empty' 2>/dev/null)"
 out=""
 if [[ -f "$hint" && -d "$cwd" ]]; then
     # Nome do repo principal, mesmo dentro de um worktree (mesma lógica do hook do Claude).
@@ -43,6 +44,21 @@ if [[ -f "$hint" && -d "$cwd" ]]; then
 fi
 
 [[ -z "$out" && -z "$alert_line" ]] && none
+
+if [[ -n "$out" ]]; then
+    session="$(printf '%s' "$input" | jq -r '.conversationId // empty' 2>/dev/null)"
+    session="${session//[^A-Za-z0-9_-]/}"
+    if [[ -n "$session" ]] && (umask 077; mkdir -p "$state_dir") 2>/dev/null; then
+        seen_file="$state_dir/$session.seen"
+        injected_file="$state_dir/$session.injected"
+        injected="$(printf '%s\n' "$out" | sed -n 's/.* — \(.*\) (\([^()]*\))$/\1/p')"
+        [[ -n "$injected" ]] && printf '%s\n' "$injected" >>"$seen_file" 2>/dev/null
+        while IFS= read -r note; do
+            [[ -n "$note" ]] && ! grep -qxF -- "$note" "$injected_file" 2>/dev/null && printf '%s\n' "$note" >>"$injected_file"
+        done <<<"$injected"
+        chmod 600 "$seen_file" "$injected_file" 2>/dev/null
+    fi
+fi
 
 parts=()
 [[ -n "$alert_line" ]] && parts+=("$alert_line")

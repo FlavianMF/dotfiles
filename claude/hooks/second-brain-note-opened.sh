@@ -70,6 +70,7 @@ Bash)
     if printf '%s' "$cmd" | grep -qE '(^|[^[:alnum:]_])(cat|head|tail|sed|bat|less|more|nl|awk|rg|grep)([[:space:]]|$)'; then
         while IFS= read -r hit; do
             [[ -n "$hit" ]] || continue
+            # shellcheck disable=SC2088
             case "$hit" in
             "$vault"/*) abs="$hit" ;;
             "~/"*) abs="$HOME/${hit#\~/}" ;;

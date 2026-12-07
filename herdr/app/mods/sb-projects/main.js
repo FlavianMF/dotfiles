@@ -74,7 +74,7 @@ next_step="$8"
 do_bootstrap="$9"
 
 [ -n "$branch" ] || branch="main"
-[ -n "$raw_checkout" ] || raw_checkout="~/projetos_claude/$slug"
+[ -n "$raw_checkout" ] || raw_checkout="~/projetos/agents/claude/$slug"
 case "$raw_checkout" in
   "~"|"~/") checkout="$HOME" ;;
   "~/"*) checkout="$HOME/\${raw_checkout#~/}" ;;
@@ -233,7 +233,7 @@ export default class SbProjects extends View {
     this.newHarness = "claude";
     this.newBootstrap = true;
     this.newSlugInput = InputState.new({ placeholder: "slug (ex.: meu_projeto)" });
-    this.newCheckoutInput = InputState.new({ placeholder: "~/projetos_claude/<slug>" });
+    this.newCheckoutInput = InputState.new({ placeholder: "~/projetos/agents/claude/<slug>" });
     this.newRepoInput = InputState.new({ placeholder: "repo (opcional)" });
     this.newBranchInput = InputState.new({ placeholder: "main" });
     this.newModelInput = InputState.new({ placeholder: "sonnet" });
@@ -454,7 +454,7 @@ export default class SbProjects extends View {
       cx.notify();
       return;
     }
-    const rawCheckout = this.newCheckoutInput.value().trim() || `~/projetos_claude/${slug}`;
+    const rawCheckout = this.newCheckoutInput.value().trim() || `~/projetos/agents/claude/${slug}`;
     const repo = this.newRepoInput.value().trim();
     const branch = this.newBranchInput.value().trim() || "main";
     const model = this.newModelInput.value().trim() || "sonnet";

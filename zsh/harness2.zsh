@@ -1,7 +1,7 @@
 # Integration for Harness² (Recursive Agent Harnessing Framework)
-# Repositório padrão: ~/projetos_harness/harness2
+# Repositório padrão: ~/projetos/agents/harness/harness2
 
-export HARNESS2_HOME="${HARNESS2_HOME:-$HOME/projetos_harness/harness2}"
+export HARNESS2_HOME="${HARNESS2_HOME:-$HOME/projetos/agents/harness/harness2}"
 
 # Adiciona o venv do Harness² ao PATH se instalado
 if [[ -d "$HARNESS2_HOME/.venv/bin" ]]; then

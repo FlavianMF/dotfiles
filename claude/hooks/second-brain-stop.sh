@@ -50,7 +50,7 @@ marker="$state_dir/${session_id:-unknown}.reminded"
 # Já houve sync (comando real no transcript)? Então nada a fazer.
 # Só conta tool_use de Bash: o transcript também guarda o AGENTS.md injetado, que cita esses comandos.
 synced="$(jq -R -r 'fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "Bash")
-    | (.input.command // "") | select(test("vault_sync\\.py|(sb|sb\\.py) (sync|candidate add)"))' "$transcript" 2>/dev/null | head -n1)"
+    | (.input.command // "") | select(test("vault_sync\\.py|(^|[\\s/])sb(\\.py)?\\s+(sync|candidate\\s+add)"))' "$transcript" 2>/dev/null | head -n1)"
 [[ -n "$synced" ]] && exit 0
 
 min_edits="${SECOND_BRAIN_MIN_EDITS:-5}"

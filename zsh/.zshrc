@@ -242,3 +242,11 @@ esac
 
 # opencode
 export PATH=/home/flv/.opencode/bin:$PATH
+export DEPLOY_LOCAL_BACKUP_RECIPIENT=E52D565998C3E5D0153A9CDEF3D9C274ED30B8AD
+
+# bun completions
+[ -s "/home/flv/.bun/_bun" ] && source "/home/flv/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"

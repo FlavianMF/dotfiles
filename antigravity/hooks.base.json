@@ -22,11 +22,22 @@
           },
           {
             "command": "\"@REPO@/antigravity/hooks/second-brain-note-opened.sh\""
+          },
+          {
+            "command": "\"@REPO@/antigravity/hooks/second-brain-observe.sh\""
           }
         ]
       }
     ],
     "Stop": [
+      {
+        "type": "command",
+        "command": "\"@REPO@/antigravity/hooks/format-typecheck.sh\""
+      },
+      {
+        "type": "command",
+        "command": "\"@REPO@/antigravity/hooks/second-brain-observe.sh\" stop"
+      },
       {
         "type": "command",
         "command": "\"@REPO@/antigravity/hooks/second-brain-stop.sh\""

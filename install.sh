@@ -137,9 +137,10 @@ declare -A OPTIONAL_COMPONENTS=(
     [traycer]="Traycer desktop (AppImage pinned by sha256 in traycer/SHA256, ~/.local/opt/traycer)"
     [herdr]="Herdr (AI agent terminal multiplexer, ~/.local/bin/herdr) + ~/.config/herdr/config.toml"
     [obsidian]="Obsidian (AppImage pinned by obsidian/VERSION + SHA256, ~/.local/opt/obsidian) + registers ~/obsidian_vault"
+    [handy]="Handy (offline speech-to-text .deb pinned by handy/VERSION + SHA256)"
     [ecc]="ECC pieces vendored in vendor/ecc (skills, agents, language rules) + local C/Make/CMake rules"
     [hopper]="Hopper Disassembler 6.4.2 demo (.deb pinned by size+SHA-1) + Xvfb deps, backend of the rea MCP"
-    [jev]="jev-workflow (clone + npm ci + build in ~/projetos_claude/jev-workflow); the E hook in settings.json stays in shadow mode"
+    [jev]="jev-workflow (clone + npm ci + build in ~/projetos/agents/claude/jev-workflow); the E hook in settings.json stays in shadow mode"
     [nvim]="Neovim + LazyVim config"
     [ripgrep]="ripgrep (fast search, used by nvim Telescope)"
     [fd]="fd (fast file finder, used by nvim Telescope)"
@@ -148,7 +149,7 @@ declare -A OPTIONAL_COMPONENTS=(
     [yazi]="yazi (terminal file manager)"
     [usbip]="usbip client (attach USB devices shared by usbipd-win from Windows)"
     [tailscale]="Tailscale VPN Mesh (WireGuard client para acesso remoto seguro)"
-    [harness2]="Harness² framework (recursive agent harnessing, CLI em ~/projetos_harness/harness2)"
+    [harness2]="Harness² framework (recursive agent harnessing, CLI em ~/projetos/agents/harness/harness2)"
 )
 
 # Packages for each optional component
@@ -170,6 +171,7 @@ declare -A SELECTED_COMPONENTS=(
     [hopper]=1
     [claudeskills]=1
     [obsidian]=0
+    [handy]=0
     [codex]=0
     [opencode]=0
     [antigravity]=0
@@ -207,7 +209,7 @@ select_components() {
         return
     fi
 
-    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian codex opencode antigravity ccr traycer herdr harness2 ecc jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
+    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian handy codex opencode antigravity ccr traycer herdr harness2 ecc jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
     local current=0
     local done=0
     local old_stty
@@ -934,6 +936,11 @@ if [[ ${SELECTED_COMPONENTS[obsidian]} -eq 1 ]]; then
     as_user bash "$REPO_DIR/obsidian/install.sh" "${sub_dry[@]}" || log_warn "obsidian install failed"
 fi
 
+if [[ ${SELECTED_COMPONENTS[handy]} -eq 1 ]]; then
+    log_info "Installing Handy (handy/VERSION + SHA256)..."
+    bash "$REPO_DIR/handy/install.sh" "${sub_dry[@]}" || log_warn "handy install failed"
+fi
+
 if [[ ${SELECTED_COMPONENTS[tailscale]} -eq 1 ]]; then
     log_info "Installing Tailscale..."
     bash "$REPO_DIR/tailscale/install.sh" "${sub_dry[@]}" || log_warn "tailscale install failed"
@@ -1137,7 +1144,7 @@ fi
 # The hook (claude/hooks/jev-e.sh) is a silent no-op until the build below exists,
 # and in shadow mode (JEV_MODE_E=shadow in settings.json "env") it only writes a local log.
 if [[ ${SELECTED_COMPONENTS[jev]} -eq 1 ]]; then
-    JEV_HOME="${JEV_WORKFLOW_HOME:-$HOME/projetos_claude/jev-workflow}"
+    JEV_HOME="${JEV_WORKFLOW_HOME:-$HOME/projetos/agents/claude/jev-workflow}"
     if [[ ! -d "$JEV_HOME/.git" ]]; then
         log_info "Cloning jev-workflow (private repo: needs gh/git credentials) to $JEV_HOME..."
         as_user mkdir -p "$(dirname "$JEV_HOME")"
@@ -1310,6 +1317,7 @@ echo "✓ System dependencies installed"
 [[ ${SELECTED_COMPONENTS[shellcheck]} -eq 1 ]] && echo "✓ shellcheck installed"
 [[ ${SELECTED_COMPONENTS[yazi]} -eq 1 ]] && echo "✓ yazi installed"
 [[ ${SELECTED_COMPONENTS[herdr]} -eq 1 ]] && echo "✓ Herdr installed"
+[[ ${SELECTED_COMPONENTS[handy]} -eq 1 ]] && echo "✓ Handy installed"
 [[ ${SELECTED_COMPONENTS[usbip]} -eq 1 ]] && echo "✓ usbip client installed"
 echo "✓ Oh My Zsh configured"
 echo "✓ Zsh plugins installed (autosuggestions, syntax-highlighting)"
@@ -1324,7 +1332,7 @@ echo "✓ rea MCP registered for Claude Code (user scope)"
 [[ ${SELECTED_COMPONENTS[ecc]} -eq 1 ]] && echo "✓ ECC skills/agents/rules linked (vendor/ecc @ c70874f)"
 [[ $OPENCODE_ACTIVE -eq 1 ]] && echo "✓ OpenCode configured (~/.config/opencode/opencode.json + AGENTS.md linked)"
 [[ $ANTIGRAVITY_ACTIVE -eq 1 ]] && echo "✓ Antigravity CLI configured (~/.gemini/config AGENTS.md linked; skills.json, MCPs and permissions rendered)"
-[[ ${SELECTED_COMPONENTS[harness2]} -eq 1 ]] && echo "✓ Harness² framework installed (~/projetos_harness/harness2)"
+[[ ${SELECTED_COMPONENTS[harness2]} -eq 1 ]] && echo "✓ Harness² framework installed (~/projetos/agents/harness/harness2)"
 if [[ $HARNESS_ONLY -eq 0 ]]; then
 echo "✓ Git identity configured"
 echo "✓ Tmux plugins installed"

@@ -20,6 +20,7 @@
   "copilot.lua": { "branch": "master", "commit": "3547efbff9adeecbd9d431c0a2a8707b7f6a4131" },
   "copy-file-path.nvim": { "branch": "main", "commit": "591ccc47d6386f12502c7797b26e0c01f13c0a79" },
   "cppguard.nvim": { "branch": "main", "commit": "1e09bd2dc300ca7e71443e0f48124a0a675c9038" },
+  "diffview.nvim": { "branch": "main", "commit": "4516612fe98ff56ae0415a259ff6361a89419b0a" },
   "dressing.nvim": { "branch": "master", "commit": "2d7c2db2507fa3c4956142ee607431ddb2828639" },
   "esp32.nvim": { "branch": "main", "commit": "faf978cf47290d624019b4bf5e54a4aa5f1abc67" },
   "flash.nvim": { "branch": "main", "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a" },

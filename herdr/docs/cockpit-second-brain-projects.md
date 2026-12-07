@@ -46,7 +46,7 @@ Design specification for integrating Obsidian Second Brain projects (`~/obsidian
 ## 5. Create & Init New Project (`+ New Project` Flow)
 
 A collapsible form inside `sb-projects`:
-- **Inputs**: `slug` / title, `checkout` path (defaulting to `~/projetos_claude/<slug>` or custom), `repo` (optional for local-only init), `branch` (default `main`), `prioridade` (`P1|P2|P3`), `harness`/`model`, and initial `proximo_passo`.
+- **Inputs**: `slug` / title, `checkout` path (defaulting to `~/projetos/agents/claude/<slug>` or custom), `repo` (optional for local-only init), `branch` (default `main`), `prioridade` (`P1|P2|P3`), `harness`/`model`, and initial `proximo_passo`.
 - **Execution steps on `wsl`**:
   1. `mkdir -p <checkout>` and `git -C <checkout> init -b <branch>` (if `.git` does not exist yet).
   2. Register in Second Brain via `sb projects add <slug> --repo <repo> --checkout <checkout> --branch <branch>` and set initial fields with `sb projects update <slug> --prioridade ... --proximo-passo ...` (note: make `--repo` optional or default to `local` in `sb projects add` for brand-new repos without a remote yet).

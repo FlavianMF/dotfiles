@@ -64,14 +64,15 @@ expect "instala de tar.gz" "$("$BIN" 2>&1)" "agy-from-tar"
 
 # --- render_config.sh ---
 mkdir -p "$HOME/.gemini/antigravity-cli" "$HOME/.gemini/config"
-echo '{"model":"m","trustedWorkspaces":["/w"],"permissions":{"allow":["command(git status)"],"deny":["command(foo)"]}}' >"$HOME/.gemini/antigravity-cli/settings.json"
+echo '{"model":"m","trustedWorkspaces":["/w"],"permissions":{"allow":["command(git status)"],"deny":["command(foo)","read_file(.env)"]}}' >"$HOME/.gemini/antigravity-cli/settings.json"
 echo '{"mcpServers":{"mine":{"command":"x"}}}' >"$HOME/.gemini/config/mcp_config.json"
 bash "$ROOT/antigravity/render_config.sh" >/dev/null 2>&1; rc=$?
 expect "render sai 0" "$rc" "0"
 S="$HOME/.gemini/antigravity-cli/settings.json"; M="$HOME/.gemini/config/mcp_config.json"
 expect "mantém chave só da máquina" "$(jq -r '.model' "$S")" "m"
-expect "mantém allow da máquina" "$(jq -c '.permissions.allow' "$S")" '["command(git status)"]'
+expect "une allow da máquina e da base" "$(jq -r '.permissions.allow | index("command(git status)") != null and index("read_file('"$HOME"'/obsidian_vault)") != null and index("write_file('"$HOME"'/.local/state/second-brain)") != null' "$S")" "true"
 expect "une deny da máquina e da base" "$(jq -r '.permissions.deny | index("command(foo)") != null and index("command(sudo)") != null' "$S")" "true"
+expect "remove read_file relativo do deny" "$(jq -r '.permissions.deny | index("read_file(.env)") == null' "$S")" "true"
 expect "expande HOME no deny" "$(jq -r '.permissions.deny | index("read_file('"$HOME"'/.ssh)") != null' "$S")" "true"
 expect "sem @HOME@ sobrando" "$(grep -c '@HOME@' "$S")" "0"
 expect "MCPs da base + da máquina" "$(jq -c '.mcpServers | keys' "$M")" '["figma","headroom","mine","playwright","rea"]'
@@ -93,7 +94,9 @@ expect "skills.json migrado" "$(jq -c '.entries' "$K")" '[{"path":"'"$HOME"'/.ag
 H="$HOME/.gemini/config/hooks.json"
 expect "hooks: SessionStart aponta para o repo" "$(jq -r '."second-brain".SessionStart[0].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-session-start.sh\""
 expect "hooks: PostToolUse tem o handler de contagem" "$(jq -r '."second-brain".PostToolUse[0].hooks[0].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-count.sh\""
-expect "hooks: Stop aponta para o repo" "$(jq -r '."second-brain".Stop[0].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-stop.sh\""
+expect "hooks: Stop[0] é format-typecheck" "$(jq -r '."second-brain".Stop[0].command' "$H")" "\"$ROOT/antigravity/hooks/format-typecheck.sh\""
+expect "hooks: Stop[1] é second-brain-observe stop" "$(jq -r '."second-brain".Stop[1].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-observe.sh\" stop"
+expect "hooks: Stop[2] é second-brain-stop" "$(jq -r '."second-brain".Stop[2].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-stop.sh\""
 expect "hooks: sem @REPO@ sobrando" "$(grep -c '@REPO@' "$H")" "0"
 
 echo '{"outro":{"x":1}}' >"$H"
@@ -111,11 +114,12 @@ bash "$ROOT/antigravity/render_config.sh" >/dev/null 2>&1
 expect "hooks: alvo do link intacto" "$(cat "$tmp/legacy_hooks.json")" '{"legado":true}'
 expect "hooks: migrado para arquivo real" "$(jq -r 'has("second-brain")' "$H")" "true"
 
-# base sem o observe; todo command renderizado é executável
-expect "hooks: base sem second-brain-observe" "$(grep -c 'second-brain-observe' "$ROOT/antigravity/hooks.base.json")" "0"
-expect "hooks: PostToolUse[0] tem dois handlers" "$(jq -r '."second-brain".PostToolUse[0].hooks | length' "$H")" "2"
+# PostToolUse tem os 3 handlers (incluindo observe); todo command renderizado é executável
+expect "hooks: PostToolUse[0] tem 3 handlers" "$(jq -r '."second-brain".PostToolUse[0].hooks | length' "$H")" "3"
+expect "hooks: PostToolUse[0] tem second-brain-observe" "$(jq -r '."second-brain".PostToolUse[0].hooks[2].command' "$H")" "\"$ROOT/antigravity/hooks/second-brain-observe.sh\""
 while IFS= read -r cmd; do
-    cmd="${cmd#\"}"; cmd="${cmd%\"}"
+    cmd="${cmd#bash }"
+    if [[ "$cmd" == \"*\"* ]]; then cmd="${cmd#\"}"; cmd="${cmd%%\"*}"; else cmd="${cmd%% *}"; fi
     [[ -x "$cmd" ]] || { echo "FALHA: hooks: command não executável: $cmd"; fail=1; }
 done < <(jq -r '.. | objects | .command? // empty' "$H")
 
@@ -131,10 +135,10 @@ expect "render com & e espaço: exit 0" "$rc" "0"
 AH="$tmp/ab/hooks.json"
 expect "render com & e espaço: SessionStart" "$(jq -r '."second-brain".SessionStart[0].command' "$AH")" "\"$AB/antigravity/hooks/second-brain-session-start.sh\""
 expect "render com & e espaço: PostToolUse" "$(jq -r '."second-brain".PostToolUse[0].hooks[0].command' "$AH")" "\"$AB/antigravity/hooks/second-brain-count.sh\""
-expect "render com & e espaço: Stop" "$(jq -r '."second-brain".Stop[0].command' "$AH")" "\"$AB/antigravity/hooks/second-brain-stop.sh\""
+expect "render com & e espaço: Stop" "$(jq -r '."second-brain".Stop[2].command' "$AH")" "\"$AB/antigravity/hooks/second-brain-stop.sh\""
 expect "render com & e espaço: sem @REPO@" "$(grep -c '@REPO@' "$AH")" "0"
 expect "render com & e espaço: sem aviso em checkout principal" "$(grep -c 'warning' "$tmp/ab.err")" "0"
-cmd="$(jq -r '."second-brain".Stop[0].command' "$AH")"
+cmd="$(jq -r '."second-brain".Stop[2].command' "$AH")"
 expect "render com & e espaço: sh -c executa o hook" "$(sh -c "$cmd" </dev/null)" "{}"
 
 # avisos do render: worktree linkado e command sem +x (nunca falham)
@@ -198,6 +202,22 @@ has "start: dica recebe o repo em \$1" "repo=proj-repo" "$msg"
 out="$(printf '{"workspacePaths":["%s"]}' "$tmp/proj-wt" | bash "$SS")"
 has "start: worktree usa o repo principal" "repo=proj-repo" "$(jq -r '.injectSteps[0].systemMessage.systemMessage' <<<"$out")"
 
+cat >"$SCRIPTS/session_hint.sh" <<'FAKE'
+#!/bin/bash
+printf '%s\n' \
+  'pattern — 20_Permanent_Notes/Nota A.md (confidence: high)' \
+  'trap — 20_Permanent_Notes/Nota B.md (confidence: medium)' \
+  'pattern — 20_Permanent_Notes/Nota A.md (confidence: high)'
+FAKE
+out="$(printf '{"conversationId":"agy-s1","workspacePaths":["%s"]}' "$tmp/proj-repo" | bash "$SS")"; rc=$?
+expect "start: injected exit 0" "$rc" "0"
+expect "start: grava .injected sem repetir" "$(cat "$tmp/state/agy-s1.injected" 2>/dev/null | tr '\n' '|')" "20_Permanent_Notes/Nota A.md|20_Permanent_Notes/Nota B.md|"
+cat >"$SCRIPTS/session_hint.sh" <<'FAKE'
+#!/bin/bash
+[[ -n "${HINT_EMPTY:-}" ]] && exit 0
+echo "nota um"; echo "nota dois"; echo "repo=$1"
+FAKE
+
 out="$(printf '{"workspacePaths":["%s"]}' "$tmp/proj-repo" | HINT_EMPTY=1 bash "$SS")"; rc=$?
 expect "start: dica vazia dá {}" "$out" "{}"; expect "start: dica vazia exit 0" "$rc" "0"
 out="$(printf '{"workspacePaths":["%s"]}' "$tmp/proj-repo" | SECOND_BRAIN_VAULT="$tmp/sem-vault" bash "$SS")"; rc=$?
@@ -220,7 +240,16 @@ PAYLOAD='{"conversationId":"c1","toolCall":{"name":"read_file","args":{"Path":"/
 out="$(bash "$OB" <<<"$PAYLOAD")"; rc=$?
 expect "observe: stdout {}" "$out" "{}"; expect "observe: exit 0" "$rc" "0"
 expect "observe: argv" "$(jq -c '.argv' "$tmp/seen.json")" '["observe","record"]'
-expect "observe: stdin sem conteúdo" "$(jq -c '.stdin | fromjson' "$tmp/seen.json")" '{"session_id":"c1","tool_name":"read_file","tool_input":{"file_path":"/x/y.md"}}'
+expect "observe: read_file vira Read sem conteúdo de args" "$(jq -c '.stdin | fromjson' "$tmp/seen.json")" '{"session_id":"c1","tool_name":"Read","tool_input":{"file_path":"/x/y.md"},"tool_response":""}'
+
+rm -f "$tmp/seen.json"
+bash "$OB" <<<'{"conversationId":"c1","toolCall":{"name":"view_file","args":{"Path":"/v.md"}},"toolResponse":"abc"}' >/dev/null
+expect "observe: view_file vira Read com tool_response" "$(jq -c '.stdin | fromjson' "$tmp/seen.json")" '{"session_id":"c1","tool_name":"Read","tool_input":{"file_path":"/v.md"},"tool_response":"abc"}'
+
+rm -f "$tmp/seen.json"
+out="$(bash "$OB" stop <<<'{"conversationId":"c1","workspacePaths":["'"$tmp/proj-repo"'"]}')"; rc=$?
+expect "observe stop: stdout {}" "$out" "{}"; expect "observe stop: exit 0" "$rc" "0"
+expect "observe stop: argv" "$(jq -c '.argv' "$tmp/seen.json")" '["observe","summarize","--session","c1"]'
 
 for k in AbsolutePath path; do
     rm -f "$tmp/seen.json"
@@ -277,6 +306,10 @@ cnt k2 run_command 'python3 vault_sync.py' >/dev/null
 expect "count: vault_sync vira s" "$(n k2 s)" "1"
 cnt k2 run_command 'python3 sb.py sync' >/dev/null
 expect "count: sb.py sync vira s" "$(n k2 s)" "2"
+cnt k2 run_command 'sb sync --note x.md' >/dev/null
+expect "count: sb sync sem .py vira s" "$(n k2 s)" "3"
+cnt k2 run_command 'sb candidate add --kind trap --title x' >/dev/null
+expect "count: sb candidate add sem .py vira s" "$(n k2 s)" "4"
 expect "count: s tem precedência sobre w" "$(n k2 w)" "0"
 writes k3 5
 cnt k3 run_command 'python3 sb.py candidate add --kind trap --title x > /dev/null' >/dev/null
@@ -362,6 +395,25 @@ for s in "$CNT" "$STP"; do
     out="$(bash "$s" <<<'lixo{')"; rc=$?
     expect "$(basename "$s"): stdin lixo dá {}" "$out" "{}"; expect "$(basename "$s"): stdin lixo exit 0" "$rc" "0"
 done
+
+# --- hook second-brain-note-opened.sh ---
+NO="$ROOT/antigravity/hooks/second-brain-note-opened.sh"
+out="$(bash "$NO" <<<'{"conversationId":"no1","toolCall":{"name":"read_file","args":{"Path":"'"$V"'/20_Permanent_Notes/N1.md"}}}')"
+expect "note-opened: read_file stdout {}" "$out" "{}"
+expect "note-opened: read_file grava .opened" "$(cat "$tmp/state/no1.opened" 2>/dev/null)" "20_Permanent_Notes/N1.md"
+expect "note-opened: read_file grava .used" "$(cat "$tmp/state/no1.used" 2>/dev/null)" $'read\t20_Permanent_Notes/N1.md'
+
+bash "$NO" <<<'{"conversationId":"no1","toolCall":{"name":"view_file","args":{"AbsolutePath":"'"$V"'/20_Permanent_Notes/N2.md"}}}' >/dev/null
+expect "note-opened: view_file grava .opened" "$(wc -l < "$tmp/state/no1.opened" | tr -d ' ')" "2"
+
+bash "$NO" <<<'{"conversationId":"no1","toolCall":{"name":"read_file","args":{"Path":"'"$V"'/00_META/manifests/INDEX.md"}}}' >/dev/null
+expect "note-opened: ignora manifests" "$(wc -l < "$tmp/state/no1.opened" | tr -d ' ')" "2"
+
+bash "$NO" <<<'{"conversationId":"no1","toolCall":{"name":"run_command","args":{"CommandLine":"sb search dotfiles"}}}' >/dev/null
+expect "note-opened: sb search grava .used" "$(grep -c $'^search\tsb$' "$tmp/state/no1.used")" "1"
+
+out="$(bash "$NO" <<<'lixo{')"; rc=$?
+expect "note-opened: stdin lixo dá {}" "$out" "{}"; expect "note-opened: stdin lixo exit 0" "$rc" "0"
 unset SECOND_BRAIN_VAULT SECOND_BRAIN_STATE_DIR SEEN
 
 # JSON inválido no alvo: não sobrescreve

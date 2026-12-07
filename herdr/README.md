@@ -59,13 +59,15 @@ The configuration in `herdr/config.toml` uses the same bindings as your `tmux/.t
 | **Copy mode** | `prefix` + `[` | `copy-mode` (Vi navigation, search `/`, yank `y`) |
 | **Edit scrollback** | `prefix` + `e` | Open pane scrollback in `$EDITOR` (Neovim) |
 | **Zoom toggle** | `prefix` + `z` | `bind z resize-pane -Z` |
+| **Swap pane (Prev / Next)** | `prefix` + `{` / `}` | `swap-pane -U` / `swap-pane -D` |
 | **Close pane** | `prefix` + `x` | `bind x kill-pane` |
 | **Detach session** | `prefix` + `d` (or `prefix` + `q`) | `bind d detach-client` |
+| **Usage limits popup** | `prefix` + `u` | — (TUI modal popup with provider bars and reset timers) |
 | **Cycle agents** | `F7` / `F8` | Previous / Next agent |
 
 ## Herdr app: layout `traycer`
 
-Mods e layouts existem só no **Herdr app** (GUI no Windows), em `%USERPROFILE%\.config\herdr-app`. O TUI (`herdr` 0.9.5) não tem mods. A referência autoritativa é o `AGENTS.md` dessa pasta.
+Mods e layouts existem só no **Herdr app** (GUI no Windows), em `%USERPROFILE%\.config\herdr-app`. O TUI (`herdr` 0.9.5) não tem mods e exibe uma única barra (`ui.tab_bar_position`). No TUI, os limites de uso aparecem na `tab_bar_right` via `herdr/scripts/status-usage-limits.sh` (leitura do cache `~/.cache/herdr-usage-limits/state.json`) e no popup `prefix+u` (`herdr/scripts/usage-limits-popup.sh`), alimentados pelos mesmos parsers de `herdr/app/mods/usage-limits/` e pelo plugin local `herdr/plugins/herdr-usage-limits`. A referência autoritativa do app é o `AGENTS.md` dessa pasta.
 
 ```bash
 make herdr-app-install               # ou: herdr/install-app.sh [--dry-run]

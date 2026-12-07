@@ -215,6 +215,17 @@ if [[ $DRY_RUN -eq 0 ]] && command -v "$BIN_DIR/$BIN_NAME" >/dev/null 2>&1; then
         mkdir -p "$HOME/.agents/skills/herdr"
         "$BIN_DIR/$BIN_NAME" --skill > "$HOME/.agents/skills/herdr/SKILL.md" 2>/dev/null || true
     fi
+
+    if [[ -f "$ROOT/plugins/herdr-usage-limits/herdr-plugin.toml" ]]; then
+        if ! "$BIN_DIR/$BIN_NAME" plugin list 2>/dev/null | grep -q 'dotfiles.usage-limits'; then
+            echo "Linking dotfiles.usage-limits Herdr plugin..."
+            "$BIN_DIR/$BIN_NAME" plugin link "$ROOT/plugins/herdr-usage-limits" >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+
+if [[ $DRY_RUN -eq 1 ]] && [[ -f "$ROOT/plugins/herdr-usage-limits/herdr-plugin.toml" ]]; then
+    echo "[dry-run] herdr plugin link $ROOT/plugins/herdr-usage-limits"
 fi
 
 echo "Done."

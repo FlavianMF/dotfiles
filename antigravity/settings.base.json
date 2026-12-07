@@ -26,6 +26,10 @@
     "ask": [
       "command(curl)",
       "command(wget)"
+    ],
+    "allow": [
+      "read_file(@HOME@/obsidian_vault)",
+      "write_file(@HOME@/.local/state/second-brain)"
     ]
   }
 }

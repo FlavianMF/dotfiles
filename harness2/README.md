@@ -16,8 +16,8 @@ O Harness² conecta dois níveis de recursão mantendo os pesos dos modelos fixo
 
 ## Estrutura e Localização
 
-- **Repositório**: `~/projetos_harness/harness2` (override via `HARNESS2_HOME`).
-- **Ambiente virtual**: `~/projetos_harness/harness2/.venv` (Python 3.12+ gerenciado via `uv`).
+- **Repositório**: `~/projetos/agents/harness/harness2` (override via `HARNESS2_HOME`).
+- **Ambiente virtual**: `~/projetos/agents/harness/harness2/.venv` (Python 3.12+ gerenciado via `uv`).
 - **Executáveis** (vinculados em `~/.local/bin/`):
   - `harness2`: CLI principal para executar sweeps de adaptação em benchmarks.
   - `harness2-setup`: Configuração e download de dependências dos benchmarks (`jb`, `wb`, `lab`).
@@ -72,11 +72,11 @@ O arquivo `secrets/harness2.env` é carregado automaticamente pelo `~/.zshrc` em
 | `HARNESS2_SOLVER_MODEL` | Modelo executor (sintaxe do OpenCode) | `google/gemini-2.5-flash` |
 | `HARNESS2_JUDGE_MODEL` | Modelo avaliador (bare model ID) | `gemini-2.5-pro` |
 | `HARNESS2_IMPROVER_MODEL`| Modelo que propõe edições de harness | `gemini-2.5-pro` |
-| `HARNESS2_RUNS_DIR` | Diretório raiz para armazenar os rollouts | `~/projetos_harness/harness2/runs` |
+| `HARNESS2_RUNS_DIR` | Diretório raiz para armazenar os rollouts | `~/projetos/agents/harness/harness2/runs` |
 
 ## Integração com Traycer
 
-O repositório em `~/projetos_harness/harness2` suporta canais customizados de proposição via `--proposer-channel`:
+O repositório em `~/projetos/agents/harness/harness2` suporta canais customizados de proposição via `--proposer-channel`:
 
 ```bash
 harness2 --bench jb --k 1 --mode parallel \
@@ -88,5 +88,5 @@ O canal `traycer` utiliza o harness e a orquestração do Traycer para propor mu
 
 ## Aliases do Shell (zsh/harness2.zsh)
 
-- `harness2-cd`: Navega diretamente para a pasta do Harness² (`~/projetos_harness/harness2`).
+- `harness2-cd`: Navega diretamente para a pasta do Harness² (`~/projetos/agents/harness/harness2`).
 - `harness2-venv`: Ativa o ambiente virtual do Harness² na sessão atual do shell.

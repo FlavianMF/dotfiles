@@ -50,9 +50,14 @@ skills_base="$(mktemp)"
 hooks_base="$(mktemp)"
 trap 'rm -f "$settings_base" "$skills_base" "$hooks_base"' EXIT
 sed "s|@HOME@|$HOME|g" "$ROOT/settings.base.json" > "$settings_base"
+# Drop legacy relative read_file/write_file entries (e.g. read_file(.env)) that break agy's exebox sandbox.
 render "$settings_base" "$SETTINGS_TARGET" '
   $cur + {permissions: (($cur.permissions // {}) + (
-    $base.permissions | with_entries(.value = ((($cur.permissions[.key] // []) + .value) | unique))
+    $base.permissions | with_entries(.value = (
+      (($cur.permissions[.key] // []) + .value)
+      | map(select((test("^(read_file|write_file)\\([^/]") | not)))
+      | unique
+    ))
   ))}'
 
 # Older installs symlinked skills.json into the repo, where "~" is not absolute. Drop the link
@@ -77,6 +82,11 @@ if [[ -n "$git_dir" && "$git_dir" != "$common_dir" ]]; then
     echo "warning: $REPO_ROOT is a linked worktree. hooks.json now points at it; render again from the main checkout before you delete it." >&2
 fi
 while IFS= read -r cmd; do
-    cmd="${cmd#\"}"; cmd="${cmd%\"}"
+    cmd="${cmd#bash }"
+    if [[ "$cmd" == \"*\"* ]]; then
+        cmd="${cmd#\"}"; cmd="${cmd%%\"*}"
+    else
+        cmd="${cmd%% *}"
+    fi
     [[ -x "$cmd" ]] || echo "warning: hook command is not executable: $cmd" >&2
 done < <(jq -r --arg repo "$REPO_ROOT" '[.. | objects | .command? // empty | gsub("@REPO@"; $repo)] | .[]' "$ROOT/hooks.base.json")

@@ -18,7 +18,7 @@ lines() { tail -n +2 "$out"; }
 # Um todo.md que não é do espelho vai para backup.
 echo '- [ ] velho do cockpit' >"$out"
 t "$tmp/pa" add "item A1"
-ok "backup do todo.md antigo" 1 "$(ls "$tmp/home/.config/cockpit" | grep -c '^todo.md.bak')"
+ok "backup do todo.md antigo" 1 "$(find "$tmp/home/.config/cockpit" -maxdepth 1 -name 'todo.md.bak*' | wc -l)"
 ok "marca do espelho" 1 "$(head -n 1 "$out" | grep -c 'over9k-mirror:')"
 
 # Vários projetos, com o projeto no fim da linha.
@@ -36,7 +36,7 @@ ok "sem prazo, sem @" 0 "$(lines | grep 'item A1' | grep -c '@')"
 ok "sem comentário html" 0 "$(lines | grep -c '<!--')"
 
 # Item feito hoje entra marcado, e rm sai do espelho.
-t "$tmp/pa" done 1
+t "$tmp/pa" "done" 1
 ok "feito hoje marcado" 1 "$(lines | grep -c '^- \[x\] item A1 · pa$')"
 t "$tmp/pa" rm 2
 ok "rm tira o item" 0 "$(lines | grep -c 'item A2')"
