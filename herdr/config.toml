@@ -6,7 +6,7 @@ onboarding = false
 
 [theme]
 # Matches the Catppuccin Mocha theme used across tmux and yazi in ~/dotfiles
-name = "catppuccin"
+name = "dracula"
 auto_switch = false
 
 [terminal]
@@ -44,11 +44,11 @@ split_vertical = "prefix+v"
 split_horizontal = "prefix+minus"
 
 # Vim navigation between panes (tmux: h, j, k, l)
-# Includes Alt+h/j/k/l and Ctrl+h/j/k/l for fast direct pane navigation outside Neovim
-focus_pane_left = ["prefix+h", "alt+h", "ctrl+h"]
-focus_pane_down = ["prefix+j", "alt+j", "ctrl+j"]
-focus_pane_up = ["prefix+k", "alt+k", "ctrl+k"]
-focus_pane_right = ["prefix+l", "alt+l", "ctrl+l"]
+# Keep Alt+h/j/k/l free for Neovim (e.g. Neo-tree <M-h> toggle_hidden)
+focus_pane_left = ["prefix+h", "ctrl+h"]
+focus_pane_down = ["prefix+j", "ctrl+j"]
+focus_pane_up = ["prefix+k", "ctrl+k"]
+focus_pane_right = ["prefix+l", "ctrl+l"]
 cycle_pane_next = "prefix+tab"
 cycle_pane_previous = "prefix+shift+tab"
 
@@ -94,6 +94,25 @@ key = "prefix+shift+e"
 type = "shell"
 command = "$HOME/.config/herdr/scripts/layout-3col.sh apply"
 
+# Usage limits detail popup (Claude, Codex, Antigravity, OpenCode, Pi)
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+command = "$HOME/.config/herdr/scripts/usage-limits-popup.sh"
+width = "75%"
+height = "75%"
+
+# Pane swap shortcuts (tmux: prefix+{ and prefix+} via swap-pane.sh)
+[[keys.command]]
+key = "prefix+{"
+type = "shell"
+command = "$HOME/.config/herdr/scripts/swap-pane.sh prev"
+
+[[keys.command]]
+key = "prefix+}"
+type = "shell"
+command = "$HOME/.config/herdr/scripts/swap-pane.sh next"
+
 [ui]
 # Sort agents by priority (blocked -> working -> done -> idle)
 agent_panel_sort = "priority"
@@ -111,6 +130,12 @@ type = "zoom"
 
 [[ui.tab_bar_right]]
 type = "hostname"
+
+[[ui.tab_bar_right]]
+type = "command"
+command = "$HOME/.config/herdr/scripts/status-usage-limits.sh"
+interval_seconds = 15
+timeout_seconds = 2
 
 [[ui.tab_bar_right]]
 type = "command"
