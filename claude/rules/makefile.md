@@ -5,7 +5,7 @@ paths:
   - "**/GNUmakefile"
   - "**/*.mk"
 ---
-# Makefile (regra local do dotfiles, não vem do ECC)
+# Makefile (regra local do dotfiles)
 
 - Receitas são indentadas com **TAB**, não espaços; preserve isso ao editar.
 - Declare em `.PHONY` todo alvo que não gera um arquivo com o mesmo nome (`all`, `clean`,

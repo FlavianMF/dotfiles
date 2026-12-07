@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code statusline, duas linhas (o indicador de modo aparece logo abaixo da última):
-#   1. modelo | cwd | branch + estado git | % de contexto restante | badge caveman
+#   1. modelo | cwd | branch + estado git | % de contexto restante
 #   2. SB 3 notas · 1 aberta
 # Lê o JSON de status do stdin (https://code.claude.com/docs/en/statusline).
 # Nunca falha: qualquer campo ausente vira segmento vazio. NO_COLOR desliga as cores; com
@@ -68,16 +68,6 @@ if [[ -n "$remaining" && "$remaining" != "null" ]]; then
     ctx_seg=" ${C_DIM}|${C_RESET} ${color}ctx ${pct}%${C_RESET}"
 fi
 
-# Badge do caveman: o diretório de cache muda de hash a cada versão do plugin,
-# então localiza o script dinamicamente e usa o mais recente.
-caveman_seg=""
-# shellcheck disable=SC2012 # plugin cache paths are hash/version names, no odd chars
-caveman_script="$(ls -t "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/cache/caveman/*/*/src/hooks/caveman-statusline.sh 2>/dev/null | head -1)"
-if [[ -n "$caveman_script" && -f "$caveman_script" ]]; then
-    badge="$(bash "$caveman_script" 2>/dev/null </dev/null)"
-    [[ -n "$badge" ]] && caveman_seg=" $badge"
-fi
-
 # --- Linha 2: second brain ---------------------------------------------------------
 sb_dir="${SECOND_BRAIN_STATE_DIR:-$HOME/.local/state/second-brain}"
 narrow=0; [[ "${COLUMNS:-}" =~ ^[0-9]+$ && "$COLUMNS" -lt 40 ]] && narrow=1
@@ -114,5 +104,5 @@ if [[ $candidates -gt 0 ]]; then
     fi
 fi
 
-printf '%s\n' "${C_CYAN}${model}${C_RESET}${account_seg} ${C_DIM}|${C_RESET} ${short_cwd}${git_seg}${ctx_seg}${caveman_seg}"
+printf '%s\n' "${C_CYAN}${model}${C_RESET}${account_seg} ${C_DIM}|${C_RESET} ${short_cwd}${git_seg}${ctx_seg}"
 printf '%s\n' "${sb_seg}"

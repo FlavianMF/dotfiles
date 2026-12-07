@@ -160,11 +160,6 @@ docker run -it dev-env
 - **Hooks opcionais por projeto** (em `.claude/settings.local.json` do projeto):
   `"env": {"CLAUDE_FORMAT_TYPECHECK": "1"}` liga format/typecheck no fim do turno;
   `"env": {"SECOND_BRAIN_HOOKS": "0"}` desliga os hooks do second brain.
-- **Peças do ECC** (componente `ecc`, desligado): `./install.sh --harness-only --with=ecc`.
-  Linka skills (`verification-loop`, `eval-harness`, `search-first`, `gan-style-harness`,
-  `ecc-security-review`), agents `ecc-*` (revisores e build resolvers de TS/Python/C++/Rust,
-  GAN planner/generator/evaluator etc.) e regras por linguagem que só carregam quando o
-  Claude lê um arquivo daquela extensão. Para atualizar o ECC, siga `vendor/ecc/SOURCE.md`.
 - **Jev tools** (componente `jev`, desligado): `./install.sh --harness-only --with=jev` clona
   e compila `~/projetos/agents/claude/jev-workflow` (repo privado). O hook `jev-e.sh`
   (UserPromptSubmit) já vem ligado em `claude/settings.json` em **modo sombra**
@@ -172,28 +167,6 @@ docker run -it dev-env
   não escreve nada para o modelo; sem o build ele não faz nada. Desligar na hora:
   `JEV_TOOL_E=0` (em `.claude/settings.local.json`) ou `node ~/projetos/agents/claude/jev-workflow/dist/cli.js off`.
   Promover a ativo é trocar `JEV_MODE_E` para `active` (só depois do critério da etapa 8 do plano).
-- **ECC completo por projeto** (plugin `ecc@ecc`: 387 skills/commands, 68 agents): fica
-  instalado e **desligado** no `claude/settings.json`, porque custa ~45k tokens em toda
-  sessão (`claude plugin details ecc@ecc`). Ligue só onde for usar:
-  `make ecc-on DIR=~/proj` (rules completas do ECC, incluindo `rules/common`, que carrega
-  sempre e manda delegar a agents `ecc:*`) ou `make ecc-on DIR=~/proj NO_COMMON=1` (só os
-  packs de linguagem). `make ecc-off DIR=~/proj` desfaz e `make ecc-status DIR=~/proj`
-  mostra o estado efetivo (local, projeto ou usuário). `make ecc-auto DIR=~/proj` liga o
-  ECC só se o projeto for web, C ou backend Node (detecção em `claude/ecc-detect.sh`, filtros em
-  `claude/ecc-auto.conf`); web liga os packs do framework, C e Node só o plugin. `make ecc-off`
-  cria `.claude/ecc.off`, que o `ecc-auto` respeita; `make ecc-on` remove o marcador. Pack
-  específico: `make ecc-on DIR=~/proj PACKS=web,typescript`; só o plugin: `NO_RULES=1`. Com `SECOND_BRAIN_HOOKS=1`, o `SessionStart`
-  injeta uma linha com esse estado (`ECC desligado (usuário). ...`). Nada entra no git do projeto (`.git/info/exclude`). Reinicie o Claude
-  Code no projeto depois de ligar ou desligar.
-  Hooks do ECC: perfil completo quando ligado (`ECC_HOOK_PROFILE=strict`, nada em `ECC_DISABLED_HOOKS`):
-  rodam GateGuard, config-protection, `pre-compact`, `session-end` com resumo, `skill-tracker`, `cost-tracker`,
-  quality gates e a observação do continuous-learning (log de tool calls em `~/.local/share/ecc-homunculus`).
-  O observer Haiku em background liga com `make ecc-observer-config`. `ECC_OBSERVE_SKIP_PATHS` exclui diretórios
-  com `secrets`, `.ssh` e `.aws`; `ECC_SKIP_OBSERVE=1` desliga o log de tool calls.
-  `ECC_INSTINCT_CONFIDENCE_THRESHOLD=1` bloqueia a injeção de instincts no SessionStart (a confiança máxima do ECC é 0,9) e mantém
-  o resto. É temporário, até 2026-10-29: depois disso, remova a variável de `claude/settings.json` ao revisar os instincts.
-  `ECC_MAX_INJECTED_INSTINCTS=0` não funciona (volta ao padrão 6). `make ecc-observer-config` também deixa a raiz do
-  homunculus em modo `0700`.
 - **Deny list**: `rm -rf`, `sudo`, `chmod 777`, `ssh`/`scp`/`nc`, `curl | bash` e leitura de
   segredos estão bloqueados nos 3 harnesses. Precisa de um deles? Rode você mesmo no terminal
   (no Claude, `! comando`).

@@ -14,7 +14,6 @@ Active configurations live at the repository root:
 - `herdr/`, `ccr/`, `handy/`, `obsidian/`, `harness2/`, `eim/`, `tailscale/`: tool installers and integrations.
 - `bin/`, `lib/`, `systemd/`: executable CLIs, shared logging helpers, and user systemd units.
 - `powershell/`, `homeassistant/`, `setup.*`, `install.ps1`: Windows host scripts and Home Assistant stack.
-- `vendor/ecc/`: pinned subset of `affaan-m/ECC` (`c70874f`) and upstream language rules.
 - `vendor/flows-editor/`: git submodule for the `flows-editor` workflow engine.
 - `vault-en/`: standalone Python pipeline for translating `~/obsidian_vault` to English.
 - `tests/`: pure-Bash test suites (`*_test.sh`) and live quota scripts in `tests/manual/`.
@@ -33,9 +32,9 @@ Ignore `config/` (`config/zsh/`, `config/tmux/`, `config/nvim/`).
 
 Several harnesses rewrite their own config files and require explicit render or merge scripts:
 
-- **Claude Code**: never run `claude plugin` CLI commands against symlinked `claude/settings.json` without checking `git diff`. Those commands strip `autoUpdate: false` and flip `false` plugins. Keep `ecc@ecc` set to `false` globally in [claude/settings.json](claude/settings.json).
+- **Claude Code**: never run `claude plugin` CLI commands against symlinked `claude/settings.json` without checking `git diff`. Those commands strip `autoUpdate: false` and flip `false` plugins.
 - **Codex**: edit [codex/config.base.toml](codex/config.base.toml) and merge with `codex/render_config.py`. Check differences with `make codex-drift`.
-- **OpenCode**: `opencode/render_agents.py` converts `vendor/ecc/agents/*.md` into OpenCode subagents. Keep `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1` in [zsh/.zshrc](zsh/.zshrc) to prevent duplicate skill loading.
+- **OpenCode**: keep `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1` in [zsh/.zshrc](zsh/.zshrc) to prevent duplicate skill loading.
 - **Antigravity (`agy`)**: run `make antigravity-config` from the main checkout, never a temporary worktree. `antigravity/render_config.sh` expands `@REPO@` in `hooks.json` to the active checkout path. Keep relative paths and globs out of `antigravity/settings.base.json`, and keep GitHub tokens out of `antigravity/mcp_config.base.json`.
 - **Herdr and Cockpit**: run `make herdr-app-install` to copy `herdr/app/` to Windows and install `herdr/bin/herdr-app`. Upstream `cockpit update` or plugin updates overwrite `ADAPTADO para dotfiles` patches, so re-apply them with `make cockpit-update`.
 - **Headroom**: `claude/settings.json`, `opencode/opencode.json`, and `antigravity/mcp_config.base.json` route to `127.0.0.1:8787`. Ensure `~/.local/bin/headroom` runs outside this repo before starting those clients.
@@ -45,8 +44,7 @@ Several harnesses rewrite their own config files and require explicit render or 
 Read the matching reference before modifying these subsystems:
 
 - If you change Claude or Antigravity hooks, read [agents/docs/claude-hooks.md](agents/docs/claude-hooks.md).
-- If you change per-project ECC, plugin, or skill loaders, read [agents/docs/ecc-por-projeto.md](agents/docs/ecc-por-projeto.md) and [docs/skills.md](docs/skills.md).
-- If you update vendored ECC files or rules, read [vendor/ecc/SOURCE.md](vendor/ecc/SOURCE.md).
+- If you change plugin or skill loaders, read [docs/skills.md](docs/skills.md).
 - If you touch Headroom proxy integration, read [docs/headroom.md](docs/headroom.md) and [docs/decisoes.md](docs/decisoes.md).
 - If you modify Herdr layouts, mods, or Cockpit patches, read [herdr/README.md](herdr/README.md).
 - If you modify `bin/pc-ctl` or Windows sleep and power tasks, read [USAGE.md](USAGE.md).

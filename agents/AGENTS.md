@@ -22,7 +22,7 @@ Escreva toda a prosa com estas regras: respostas no chat, docs, commits, coment�
 11. Sem ponto e vírgula. Escreva duas frases.
 12. "deve" é obrigação, "pode" é capacidade. Diga uma incerteza real uma vez, sem empilhar ressalvas.
 13. Aviso de risco: palavra de risco, comando e consequência. Exemplo: "AVISO: não rode `git reset --hard`. As mudanças não salvas serão perdidas."
-14. Escreva frases completas, com artigos. Esta regra vence a skill caveman em artigos e fragmentos. A caveman continua valendo para cortar cerimônia.
+14. Escreva frases completas, com artigos. Não corte artigos e não escreva fragmentos para economizar palavras.
 
 Mantenha literal: código, comandos, caminhos, nomes de produto, termos de domínio, mensagens de erro e citações. Não parafraseie um termo de domínio.
 Isento: blocos de código, saída de ferramenta, texto que o usuário pediu na voz dele e texto acadêmico.

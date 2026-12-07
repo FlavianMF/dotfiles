@@ -3,7 +3,7 @@
 # Stop (arg `stop`): resume o log da sessão e enfileira candidatos (`sb observe summarize`).
 #
 # Só roda com SECOND_BRAIN_HOOKS=1. Determinístico: sem modelo, sem processo em background, funciona
-# com o ECC ligado ou desligado. Grava só tool, caminho e tamanho (nunca conteúdo nem comando);
+# com qualquer plugin. Grava só tool, caminho e tamanho (nunca conteúdo nem comando);
 # nunca escreve no vault nem no contexto. Desligue com SB_OBSERVE=0. Sempre exit 0.
 
 [[ "${SECOND_BRAIN_HOOKS:-0}" == "1" ]] || exit 0

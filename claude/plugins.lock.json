@@ -1,19 +1,9 @@
 {
   "marketplaces": [
     {
-      "name": "caveman",
-      "repo": "JuliusBrussee/caveman",
-      "commit": "0d95a81d35a9f2d123a5e9430d1cfc43d55f1bb0"
-    },
-    {
       "name": "claude-plugins-official",
       "repo": "anthropics/claude-plugins-official",
       "commit": null
-    },
-    {
-      "name": "ecc",
-      "repo": "affaan-m/ECC",
-      "commit": "c70874fae9eb0e5ad0365beb7e2955899fd1d30f"
     },
     {
       "name": "fast-jev-compaction",
@@ -24,26 +14,9 @@
       "name": "impeccable",
       "repo": "pbakaus/impeccable",
       "commit": "0d6b47ea19b63afe15e3f93a44d5d9fbbc6fd275"
-    },
-    {
-      "name": "typesafe-ai",
-      "repo": "typesafe-ai/skills",
-      "commit": "65a39f393687675ce170e6094757de20370365b9"
     }
   ],
   "plugins": [
-    {
-      "id": "caveman@caveman",
-      "version": "0d95a81d35a9",
-      "scope": "user",
-      "enabled": true
-    },
-    {
-      "id": "ecc@ecc",
-      "version": "2.2.2",
-      "scope": "user",
-      "enabled": false
-    },
     {
       "id": "fast-jev-compaction@fast-jev-compaction",
       "version": "0.3.0",
@@ -77,12 +50,6 @@
     {
       "id": "playwright@claude-plugins-official",
       "version": "ab024cdcfa7c",
-      "scope": "user",
-      "enabled": true
-    },
-    {
-      "id": "typesafe@typesafe-ai",
-      "version": "0.5.7",
       "scope": "user",
       "enabled": true
     }

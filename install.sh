@@ -137,7 +137,6 @@ declare -A OPTIONAL_COMPONENTS=(
     [herdr]="Herdr (AI agent terminal multiplexer, ~/.local/bin/herdr) + ~/.config/herdr/config.toml"
     [obsidian]="Obsidian (AppImage pinned by obsidian/VERSION + SHA256, ~/.local/opt/obsidian) + registers ~/obsidian_vault"
     [handy]="Handy (offline speech-to-text .deb pinned by handy/VERSION + SHA256)"
-    [ecc]="ECC pieces vendored in vendor/ecc (skills, agents, language rules) + local C/Make/CMake rules"
     [hopper]="Hopper Disassembler 6.4.2 demo (.deb pinned by size+SHA-1) + Xvfb deps, backend of the rea MCP"
     [jev]="jev-workflow (clone + npm ci + build in ~/projetos/agents/claude/jev-workflow); the E hook in settings.json stays in shadow mode"
     [nvim]="Neovim + LazyVim config"
@@ -176,7 +175,6 @@ declare -A SELECTED_COMPONENTS=(
     [antigravity]=0
     [ccr]=0
     [herdr]=0
-    [ecc]=0
     [jev]=0
     [nvim]=0
     [ripgrep]=0
@@ -207,7 +205,7 @@ select_components() {
         return
     fi
 
-    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian handy codex opencode antigravity ccr herdr harness2 ecc jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
+    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian handy codex opencode antigravity ccr herdr harness2 jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
     local current=0
     local done=0
     local old_stty
@@ -284,7 +282,7 @@ select_components() {
 if [[ $HARNESS_ONLY -eq 1 ]]; then
     # Only the harness-related components make sense without system setup.
     for comp in "${!SELECTED_COMPONENTS[@]}"; do
-        [[ "$comp" == claudeskills || "$comp" == ecc ]] || SELECTED_COMPONENTS[$comp]=0
+        [[ "$comp" == claudeskills ]] || SELECTED_COMPONENTS[$comp]=0
     done
     log_info "Harness-only mode: skipping system packages, shell, tmux and editor setup"
 else
@@ -710,7 +708,6 @@ CONFIG_ITEMS=(
     "$HOME/.codex/yolo.config.toml"
     "$HOME/.codex/AGENTS.md"
     "$HOME/.codex/rules/dotfiles.rules"
-    "$HOME/.claude/rules/ecc"
     "$HOME/.claude/rules/local"
     "$HOME/.config/opencode/opencode.json"
     "$HOME/.config/opencode/AGENTS.md"
@@ -997,7 +994,7 @@ if [[ ${SELECTED_COMPONENTS[claudeskills]} -eq 1 ]]; then
 
         installed_plugins="$(claude plugin list --json 2>/dev/null | jq -r '.[].id' 2>/dev/null || true)"
         # Declared = every key in enabledPlugins. `false` means installed but off at
-        # user scope (enabled per project, e.g. ecc@ecc via claude/ecc-project.sh).
+        # user scope (enabled per project with /plugin, local scope).
         declared_plugins="$(jq -r '.enabledPlugins // {} | keys[]' "$CLAUDE_SETTINGS")"
         disabled_plugins="$(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == false) | .key' "$CLAUDE_SETTINGS")"
         while read -r plugin_id; do
@@ -1060,24 +1057,17 @@ if [[ ${SELECTED_COMPONENTS[claudeskills]} -eq 1 ]]; then
             skills_add pbakaus/impeccable --skill impeccable -a codex opencode
             skills_add mattpocock/skills --skill diagnosing-bugs tdd prototype research domain-modeling \
                 codebase-design code-review wizard grilling writing-for-agents -a codex opencode
-            skills_add JuliusBrussee/caveman --skill caveman caveman-commit caveman-review caveman-compress \
-                caveman-help caveman-stats cavecrew -a codex opencode
             skills_add figma/mcp-server-guide --skill '*' -a codex opencode
             skills_add typesafe-ai/skills --skill typesafe-ai -a codex opencode
         fi
 
         # Retire duplicate symlinks in ~/.claude/skills for skills already supplied by Claude plugins
         PLUGIN_DUPLICATE_SKILLS=(
-            cavecrew caveman caveman-commit caveman-compress caveman-help caveman-review caveman-stats
             code-review codebase-design diagnosing-bugs domain-modeling grilling prototype research tdd wizard writing-for-agents
             figma-code-connect figma-code-workflows figma-create-new-file figma-design-to-code figma-generate-design figma-generate-diagram figma-generate-library figma-generative-plugins figma-implement-motion figma-shaders figma-spec figma-swiftui figma-use figma-use-figjam figma-use-motion figma-use-slides
             impeccable
             typesafe-ai
         )
-        # Skills de design cobertas por claude/skills-auto.conf: só projetos web as carregam.
-        while IFS="=" read -r scoped _; do
-            [[ -n "$scoped" ]] && PLUGIN_DUPLICATE_SKILLS+=("$scoped")
-        done < <(sed -E 's/[[:space:]]+//g; /^(#|$)/d; /^[^=]+=[^=]+$/!d' "$REPO_DIR/claude/skills-auto.conf")
         for dup in "${PLUGIN_DUPLICATE_SKILLS[@]}"; do
             if [[ -L "$HOME/.claude/skills/$dup" ]]; then
                 as_user rm -f "$HOME/.claude/skills/$dup"
@@ -1097,38 +1087,9 @@ if [[ ${SELECTED_COMPONENTS[claudeskills]} -eq 1 ]]; then
     done
 fi
 
-# --- ECC pieces (vendor/ecc, pinned; see vendor/ecc/SOURCE.md) ---
-if [[ ${SELECTED_COMPONENTS[ecc]} -eq 1 ]]; then
-    log_info "Linking vendored ECC skills, agents and rules..."
-    # Skills: canonical in ~/.agents/skills (Codex, OpenCode) + link for Claude.
-    # Skills de claude/skills-auto.conf ficam só em ~/.agents/skills (sem link global no Claude).
-    scoped_skills="$(sed -E 's/[[:space:]]+//g; /^(#|$)/d; /^[^=]+=[^=]+$/!d; s/=.*//' "$REPO_DIR/claude/skills-auto.conf")"
-    for skill_dir in "$REPO_DIR"/vendor/ecc/skills/*/; do
-        skill_name="$(basename "$skill_dir")"
-        if grep -qxF -- "$skill_name" <<<"$scoped_skills"; then
-            create_config_link "${skill_dir%/}" "$HOME/.agents/skills/$skill_name"
-        else
-            link_shared_skill "$skill_name" "${skill_dir%/}"
-        fi
-    done
-    # Agents: Claude Code format. Codex has no agent-file equivalent (skills only).
-    for agent_file in "$REPO_DIR"/vendor/ecc/agents/*.md; do
-        create_config_link "$agent_file" "$HOME/.claude/agents/ecc-$(basename "$agent_file")"
-    done
-    # Path-scoped rules: only load when Claude reads a matching file.
-    create_config_link "$REPO_DIR/vendor/ecc/rules" "$HOME/.claude/rules/ecc"
+# --- Claude path-scoped rules (C/Make/CMake): load only when Claude reads a matching file ---
+if [[ ${SELECTED_COMPONENTS[claudeskills]} -eq 1 ]]; then
     create_config_link "$REPO_DIR/claude/rules" "$HOME/.claude/rules/local"
-    if [[ $OPENCODE_ACTIVE -eq 1 ]]; then
-        # OpenCode rejects Claude's agent frontmatter (tools/model), so it gets
-        # converted copies instead of links; only changed files are rewritten.
-        if [[ $DRY_RUN -eq 1 ]]; then
-            python3 "$REPO_DIR/opencode/render_agents.py" "$REPO_DIR/vendor/ecc/agents" \
-                "$HOME/.config/opencode/agents" --prefix ecc- --dry-run
-        else
-            as_user python3 "$REPO_DIR/opencode/render_agents.py" "$REPO_DIR/vendor/ecc/agents" \
-                "$HOME/.config/opencode/agents" --prefix ecc- || log_warn "OpenCode agent render failed"
-        fi
-    fi
 fi
 
 # --- jev-workflow (Jev tools) ---
@@ -1319,7 +1280,6 @@ echo "✓ Skills 'second-brain-sync' and 'reverse-engineer-anything' linked (~/.
 echo "✓ rea MCP registered for Claude Code (user scope)"
 [[ ${SELECTED_COMPONENTS[claudeskills]} -eq 1 ]] && echo "✓ Claude Code plugins reconciled with claude/settings.json; skills in ~/.agents/skills"
 [[ $CODEX_ACTIVE -eq 1 ]] && echo "✓ Codex configured (~/.codex/config.toml rendered, AGENTS.md linked)"
-[[ ${SELECTED_COMPONENTS[ecc]} -eq 1 ]] && echo "✓ ECC skills/agents/rules linked (vendor/ecc @ c70874f)"
 [[ $OPENCODE_ACTIVE -eq 1 ]] && echo "✓ OpenCode configured (~/.config/opencode/opencode.json + AGENTS.md linked)"
 [[ $ANTIGRAVITY_ACTIVE -eq 1 ]] && echo "✓ Antigravity CLI configured (~/.gemini/config AGENTS.md linked; skills.json, MCPs and permissions rendered)"
 [[ ${SELECTED_COMPONENTS[harness2]} -eq 1 ]] && echo "✓ Harness² framework installed (~/projetos/agents/harness/harness2)"

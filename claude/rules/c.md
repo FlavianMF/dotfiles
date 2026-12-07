@@ -3,10 +3,10 @@ paths:
   - "**/*.c"
   - "**/*.h"
 ---
-# C (regra local do dotfiles, não vem do ECC)
+# C (regra local do dotfiles)
 
-`*.h` também aparece em projetos C++: se o header é incluído por arquivos `.cpp`, siga as
-regras de C++ (`~/.claude/rules/ecc/cpp/`) e trate esta como complemento.
+`*.h` também aparece em projetos C++: se o header é incluído por arquivos `.cpp`, siga o
+estilo C++ do projeto e trate esta regra como complemento.
 
 ## Estilo
 

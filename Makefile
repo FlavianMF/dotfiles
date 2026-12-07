@@ -1,4 +1,4 @@
-.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-maintenance-timers sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update ecc-on ecc-off ecc-status ecc-observer-config ecc-rules test ccr-install ccr-update obsidian-install obsidian-update handy-install handy-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
+.PHONY: agenttrail-map flow-validate flow-test flow-serve flow-run install help clean sb-install sb-projects-timer sb-maintenance-timers sb-web-token sb-web-install pc-ctl-install pc-ctl-test ha-vps-pack ha-vps-deploy tailscale-install tailscale-status tailscale-proxy-on tailscale-proxy-off tailscale-exit-on tailscale-exit-off update backup harness harness-dry-run plugins-freeze plugins-update test ccr-install ccr-update obsidian-install obsidian-update handy-install handy-update antigravity-install antigravity-config herdr-install herdr-update herdr-ssh-setup herdr-app-install cockpit-update codex-drift audit lint version
 
 AGENTSHIELD_VERSION := 1.6.0
 AUDIT_PATH ?= $(CURDIR)
@@ -21,13 +21,8 @@ help:
 	@echo "  make flow-serve       - Servidor local dos fluxos em 127.0.0.1 (PORT, REPO, FLOW)"
 	@echo "  make flow-run INPUT=.. - Inicia um run do fluxo pelo motor, sem servidor (NAME, REPO)"
 	@echo "  make flow-validate    - Valida flows/ecc-dev.yaml; flow-test roda os testes"
-	@echo "  make ecc-on DIR=..    - Liga o plugin ECC num projeto (NO_COMMON=1 sem rules/common, PACKS=a,b só esses packs, NO_RULES=1 só o plugin)"
-	@echo "  make ecc-off DIR=..   - Desliga o plugin ECC no projeto e cria .claude/ecc.off (o auto não religa)"
-	@echo "  make ecc-observer-config - Liga o observer do continuous-learning-v2 (link para claude/ecc-clv2-config.json)"
 	@echo "  make test             - Roda os testes bash de tests/"
 	@echo "  make version          - Mostra a versão (tag semver) do dotfiles e avisa se estiver atrás da master"
-	@echo "  make ecc-status DIR=. - Mostra se o ECC está ligado no projeto"
-	@echo "  make ecc-rules        - Reespelha vendor/ecc/upstream/rules no pin do SOURCE.md"
 	@echo "  make ccr-install      - Instala o Claude Code Router na versão de ccr/VERSION"
 	@echo "  make ccr-update VERSION=x.y.z - Troca o pin em ccr/VERSION e instala"
 	@echo "  make obsidian-install - Instala o Obsidian (AppImage conferido por obsidian/SHA256) e registra ~/obsidian_vault"
@@ -99,27 +94,6 @@ plugins-update:
 		while read -r id; do echo "claude plugin update $$id"; claude plugin update "$$id" < /dev/null || true; done
 	@./claude/plugins-freeze.sh
 	@echo "Revise: git diff claude/plugins.lock.json (reinicie o Claude Code para aplicar)"
-	@echo "Se ecc@ecc mudou de versão: atualize o SHA em vendor/ecc/SOURCE.md e rode make ecc-rules"
-
-# ECC: plugin instalado e desligado globalmente; liga por projeto.
-DIR ?= .
-ecc-on:
-	@./claude/ecc-project.sh on "$(DIR)" $(if $(NO_COMMON),--no-common) $(if $(PACKS),--packs "$(PACKS)") $(if $(NO_RULES),--no-rules)
-
-ecc-off:
-	@./claude/ecc-project.sh off "$(DIR)"
-
-ecc-observer-config:
-	@d="$${CLV2_HOMUNCULUS_DIR:-$${XDG_DATA_HOME:-$$HOME/.local/share}/ecc-homunculus}"; \
-	mkdir -p "$$d" && chmod 700 "$$d" && \
-	if [ -e "$$d/config.json" ] && [ ! -L "$$d/config.json" ]; then echo "$$d/config.json existe e não é link; não mexi"; \
-	else ln -sfn "$(CURDIR)/claude/ecc-clv2-config.json" "$$d/config.json" && echo "observer: $$d/config.json -> claude/ecc-clv2-config.json"; fi
-
-ecc-status:
-	@./claude/ecc-project.sh status "$(DIR)"
-
-ecc-rules:
-	@./vendor/ecc/fetch-upstream.sh
 
 codex-drift:
 	@python3 codex/render_config.py codex/config.base.toml $(HOME)/.codex/config.toml --drift
@@ -129,13 +103,12 @@ audit:
 	npx -y ecc-agentshield@$(AGENTSHIELD_VERSION) scan --path $(AUDIT_PATH)
 
 lint:
-	@for f in install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; do bash -n "$$f" || exit 1; done
+	@for f in install.sh claude/statusline.sh claude/plugins-freeze.sh claude/hooks/*.sh ccr/install.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; do bash -n "$$f" || exit 1; done
 	@if command -v zsh >/dev/null; then zsh -n zsh/ccr.zsh || exit 1; zsh -n zsh/harness2.zsh || exit 1; fi
-	@if command -v shellcheck >/dev/null; then shellcheck -S warning install.sh claude/statusline.sh claude/plugins-freeze.sh claude/ecc-project.sh claude/skills-project.sh vendor/ecc/fetch-upstream.sh claude/hooks/*.sh ccr/install.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; else echo "shellcheck não instalado (componente shellcheck do install.sh)"; fi
+	@if command -v shellcheck >/dev/null; then shellcheck -S warning install.sh claude/statusline.sh claude/plugins-freeze.sh claude/hooks/*.sh ccr/install.sh obsidian/install.sh handy/install.sh herdr/install.sh herdr/install-app.sh herdr/setup-wsl-ssh.sh herdr/scripts/*.sh bin/claude-profile bin/llm-serve bin/llm-ask bin/llm-batch bin/sb bin/pc-ctl bin/dotfiles-version .github/scripts/next-version.sh bin/ha-deploy homeassistant/setup-mcp.sh tailscale/install.sh antigravity/install.sh antigravity/render_config.sh antigravity/hooks/*.sh harness2/install.sh lib/*.sh tests/*.sh tests/manual/*.sh; else echo "shellcheck não instalado (componente shellcheck do install.sh)"; fi
 	@for f in claude/settings.json claude/plugins.lock.json opencode/opencode.json antigravity/*.json; do jq empty "$$f" || exit 1; done
 	@python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' codex/config.base.toml codex/yolo.config.toml herdr/config.toml
 	@python3 -m py_compile codex/render_config.py opencode/render_agents.py
-	@python3 opencode/render_agents.py vendor/ecc/agents .cache/lint-agents --dry-run > /dev/null
 	@echo "lint ok"
 
 ccr-install:

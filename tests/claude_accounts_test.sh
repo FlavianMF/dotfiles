@@ -25,7 +25,6 @@ export HOME="$tmp/home"
 export CLAUDE_DEFAULT_DIR="$HOME/.claude"
 export CLAUDE_PROFILES_DIR="$HOME/.claude-profiles"
 export CLAUDE_ACTIVE_LINK="$HOME/.claude-active"
-export ECC_AUTO=0 PLUGINS_AUTO=0 SKILLS_AUTO=0
 mkdir -p "$HOME/.local/bin" "$CLAUDE_DEFAULT_DIR"/{skills,hooks,agents,rules,commands,plugins} "$CLAUDE_PROFILES_DIR/work"
 echo '{"model":"sonnet"}' >"$CLAUDE_DEFAULT_DIR/settings.json"
 echo '# CLAUDE' >"$CLAUDE_DEFAULT_DIR/CLAUDE.md"

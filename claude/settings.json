@@ -166,25 +166,16 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "caveman@caveman": false,
     "fast-jev-compaction@fast-jev-compaction": true,
     "mattpocock-skills@claude-plugins-official": true,
     "impeccable@impeccable": false,
     "playwright@claude-plugins-official": true,
     "ste80@ste80": true,
-    "ecc@ecc": false,
     "effortless@effortless": true,
     "cockpit@cockpit": true,
     "cc-plugin-promos@builtin": false
   },
   "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      },
-      "autoUpdate": false
-    },
     "fast-jev-compaction": {
       "source": {
         "source": "github",
@@ -192,24 +183,10 @@
       },
       "autoUpdate": false
     },
-    "typesafe-ai": {
-      "source": {
-        "source": "github",
-        "repo": "typesafe-ai/skills"
-      },
-      "autoUpdate": false
-    },
     "impeccable": {
       "source": {
         "source": "github",
         "repo": "pbakaus/impeccable"
-      },
-      "autoUpdate": false
-    },
-    "ecc": {
-      "source": {
-        "source": "github",
-        "repo": "affaan-m/ECC"
       },
       "autoUpdate": false
     },
@@ -224,13 +201,6 @@
       "source": {
         "source": "github",
         "repo": "HeyCubit/effortless"
-      },
-      "autoUpdate": false
-    },
-    "humanizer": {
-      "source": {
-        "source": "github",
-        "repo": "blader/humanizer"
       },
       "autoUpdate": false
     },
@@ -258,12 +228,6 @@
     }
   },
   "pluginConfigs": {
-    "ecc@ecc": {
-      "options": {
-        "hooks_enabled": true,
-        "hook_profile": "strict"
-      }
-    },
     "effortless@effortless": {
       "options": {
         "judge": "jev",

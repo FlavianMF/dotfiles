@@ -3,7 +3,7 @@ paths:
   - "**/CMakeLists.txt"
   - "**/*.cmake"
 ---
-# CMake (regra local do dotfiles, não vem do ECC)
+# CMake (regra local do dotfiles)
 
 - Comece com `cmake_minimum_required(VERSION 3.x)` (a menor versão que o projeto realmente
   suporta) seguido de `project(... LANGUAGES C CXX)`; isso fixa as policies.
