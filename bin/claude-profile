@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Shared multi-account Claude Code launcher for interactive shells, Herdr App, and Cockpit.
 # Resolves the target profile from argv0 (claude-<profile>), @profile / -a profile,
-# CLAUDE_CONFIG_DIR, or ~/.claude-active, runs project ECC/plugin/skill auto-setup,
-# and invokes the real claude binary.
+# CLAUDE_CONFIG_DIR, or ~/.claude-active, and invokes the real claude binary.
 set -euo pipefail
 
 SELF_PATH="${BASH_SOURCE[0]}"
@@ -89,21 +88,6 @@ case "${1:-}" in
         is_session=0
         ;;
 esac
-
-if [[ $is_session -eq 1 ]]; then
-    ecc_script="$DOTFILES_DIR/claude/ecc-project.sh"
-    if [[ "${ECC_AUTO:-1}" != 0 && -x "$ecc_script" ]]; then
-        timeout 5 "$ecc_script" auto "$PWD" >&2 || true
-    fi
-    plugins_script="$DOTFILES_DIR/claude/plugins-project.sh"
-    if [[ "${PLUGINS_AUTO:-1}" != 0 && -x "$plugins_script" ]]; then
-        timeout 5 "$plugins_script" auto "$PWD" >&2 || true
-    fi
-    skills_script="$DOTFILES_DIR/claude/skills-project.sh"
-    if [[ "${SKILLS_AUTO:-1}" != 0 && -x "$skills_script" ]]; then
-        timeout 5 "$skills_script" auto "$PWD" >&2 || true
-    fi
-fi
 
 REAL_CLAUDE="$(find_real_claude || true)"
 if [[ -z "$REAL_CLAUDE" ]]; then
