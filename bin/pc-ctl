@@ -79,13 +79,6 @@ cmd_status() {
     fi
     echo "$ssh_status"
 
-    echo -n "Traycer: "
-    if pgrep -f traycer >/dev/null 2>&1; then
-        echo "running"
-    else
-        echo "stopped"
-    fi
-
     echo -n "Power Profile: "
     local state_file="${PC_CTL_STATE_FILE:-/mnt/c/ProgramData/pc-ctl/state.json}"
     if [[ -f "$state_file" ]]; then
@@ -364,8 +357,8 @@ cmd_schedule_sleep() {
     if [[ "$agents_checked" -eq 1 ]]; then
         echo "Trava agentes: OK (--agents-idle-checked informado pelo chamador)"
     else
-        echo "Trava agentes: FALHOU (falta --agents-idle-checked; o agente chamador checa agentes e shells do Traycer)"
-        note_fail "agents_not_checked" "o chamador precisa checar agentes do Traycer e passar --agents-idle-checked"
+        echo "Trava agentes: FALHOU (falta --agents-idle-checked; o agente chamador checa agentes e shells)"
+        note_fail "agents_not_checked" "o chamador precisa checar os agentes e passar --agents-idle-checked"
     fi
 
     local idle

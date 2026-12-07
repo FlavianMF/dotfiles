@@ -114,16 +114,6 @@
       "arguments": "-NoProfile -ExecutionPolicy Bypass -Command \"Set-Content -Path 'C:\\ProgramData\\pc-ctl\\request.json' -Value '{\\\"profile\\\":\\\"max\\\",\\\"ttl_minutes\\\":120}'; Start-Process schtasks.exe -ArgumentList '/run','/tn','pc-ctl-power' -NoNewWindow\""
     },
     {
-      "id": "pc_status_traycer",
-      "name": "pc_status_traycer",
-      "friendly_name": "Status do Traycer",
-      "description": "Verifica se o processo do Traycer Desktop esta em execucao",
-      "entity_type": "Sensor",
-      "command_type": "PowerShell",
-      "executable": "powershell.exe",
-      "arguments": "-NoProfile -ExecutionPolicy Bypass -Command \"if (Get-Process -Name 'traycer-desktop','traycer' -ErrorAction SilentlyContinue) { 'Running' } else { 'Stopped' }\""
-    },
-    {
       "id": "pc_wsl_terminal",
       "name": "pc_wsl_terminal",
       "friendly_name": "Abrir Terminal WSL2",

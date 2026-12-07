@@ -74,18 +74,6 @@ O arquivo `secrets/harness2.env` é carregado automaticamente pelo `~/.zshrc` em
 | `HARNESS2_IMPROVER_MODEL`| Modelo que propõe edições de harness | `gemini-2.5-pro` |
 | `HARNESS2_RUNS_DIR` | Diretório raiz para armazenar os rollouts | `~/projetos/agents/harness/harness2/runs` |
 
-## Integração com Traycer
-
-O repositório em `~/projetos/agents/harness/harness2` suporta canais customizados de proposição via `--proposer-channel`:
-
-```bash
-harness2 --bench jb --k 1 --mode parallel \
-  --proposer-channel traycer \
-  --proposer-model "antigravity:gemini-3.8-flash"
-```
-
-O canal `traycer` utiliza o harness e a orquestração do Traycer para propor mutações e síntese do harness.
-
 ## Aliases do Shell (zsh/harness2.zsh)
 
 - `harness2-cd`: Navega diretamente para a pasta do Harness² (`~/projetos/agents/harness/harness2`).

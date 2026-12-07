@@ -23,7 +23,7 @@ Design specification for integrating Obsidian Second Brain projects (`~/obsidian
 ### Read path
 1. **Second Brain registry**: Run `sb projects list --json` on `wsl` (and read `~/.local/state/second-brain/projects.json` when available) for:
    - Manifest fields: `slug`, `note`, `repo`, `checkout`, `branch`, `setup`, `test`, `harness`, `model`, `effort`.
-   - Note frontmatter: `title`, `status` (`active|superseded|completed|archived`), `fase`, `prioridade` (`P1|P2|P3`), `proximo_passo`, `bloqueio`, `traycer_task`.
+   - Note frontmatter: `title`, `status` (`active|superseded|completed|archived`), `fase`, `prioridade` (`P1|P2|P3`), `proximo_passo`, `bloqueio`.
 2. **Herdr live spaces**: Match `spaces()` + `agents()` + `panes()` on `wsl` against each project's `checkout` path to show open/closed state, active branch, and agent state (`working`, `blocked`, `done`, `idle`).
 3. **Open To-dos**: Read `~/.local/share/over9k/todos/<slug>.md` (where `<slug>` is the `todo.sh` slug of `checkout`) to display the count of open `- [ ]` items per project.
 4. **Filtering & Sorting**:

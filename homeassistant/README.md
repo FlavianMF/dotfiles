@@ -196,8 +196,8 @@ O Lenovo LOQ opera primariamente via agendamento RTC (`WakeToRun` no Windows Tas
 
 ```mermaid
 flowchart TD
-    subgraph Traycer["Agente Traycer"]
-        P["Pausa >= 30m"] --> Check["traycer_list_tasks (outros agentes?)"]
+    subgraph Agente["Agente"]
+        P["Pausa >= 30m"] --> Check["Há outros agentes ativos?"]
         Check -- "Livre" --> SS["pc-ctl schedule-sleep --until &lt;ts&gt; --agents-idle-checked"]
         Check -- "Ocupado" --> NoSleep["Pausa normal sem suspender"]
     end

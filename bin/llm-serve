@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sobe o llama-server no WSL2 como backend único dos agentes locais (opencode e Traycer).
+# Sobe o llama-server no WSL2 como backend único dos agentes locais (opencode).
 # Uso: llm-serve [main|coder7b|qwen35b-moe|deepseek14b|coder14b|ARQUIVO.gguf|USUARIO/REPO[:QUANT]] [args extras]
 # Porta e host: LLM_PORT (8080) e 127.0.0.1. Um modelo residente por vez (-np 1).
 set -euo pipefail

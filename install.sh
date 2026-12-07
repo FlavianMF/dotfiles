@@ -134,7 +134,6 @@ declare -A OPTIONAL_COMPONENTS=(
     [opencode]="OpenCode CLI (npm, ~/.local) + ~/.config/opencode config"
     [antigravity]="Antigravity CLI (agy, ~/.local/bin, self-updating) + ~/.gemini/config and ~/.gemini/antigravity-cli config"
     [ccr]="Claude Code Router (npm, ~/.local, version in ccr/VERSION); providers and routes are set in its UI"
-    [traycer]="Traycer desktop (AppImage pinned by sha256 in traycer/SHA256, ~/.local/opt/traycer)"
     [herdr]="Herdr (AI agent terminal multiplexer, ~/.local/bin/herdr) + ~/.config/herdr/config.toml"
     [obsidian]="Obsidian (AppImage pinned by obsidian/VERSION + SHA256, ~/.local/opt/obsidian) + registers ~/obsidian_vault"
     [handy]="Handy (offline speech-to-text .deb pinned by handy/VERSION + SHA256)"
@@ -176,7 +175,6 @@ declare -A SELECTED_COMPONENTS=(
     [opencode]=0
     [antigravity]=0
     [ccr]=0
-    [traycer]=0
     [herdr]=0
     [ecc]=0
     [jev]=0
@@ -209,7 +207,7 @@ select_components() {
         return
     fi
 
-    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian handy codex opencode antigravity ccr traycer herdr harness2 ecc jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
+    local -a options=(systemwide node python docker gh vscode eim hopper claudeskills obsidian handy codex opencode antigravity ccr herdr harness2 ecc jev nvim yazi ripgrep fd lazygit shellcheck usbip tailscale)
     local current=0
     local done=0
     local old_stty
@@ -900,7 +898,7 @@ install_npm_cli() {
 [[ ${SELECTED_COMPONENTS[codex]} -eq 1 ]] && install_npm_cli codex @openai/codex
 [[ ${SELECTED_COMPONENTS[opencode]} -eq 1 ]] && install_npm_cli opencode opencode-ai
 
-# --- Claude Code Router / Traycer / Antigravity CLI (components off by default; scripts own the pins) ---
+# --- Claude Code Router / Antigravity CLI (components off by default; scripts own the pins) ---
 sub_dry=()
 [[ $DRY_RUN -eq 1 ]] && sub_dry=(--dry-run)
 if [[ ${SELECTED_COMPONENTS[antigravity]} -eq 1 ]]; then
@@ -912,13 +910,6 @@ if [[ ${SELECTED_COMPONENTS[ccr]} -eq 1 ]]; then
     as_user bash "$REPO_DIR/ccr/install.sh" "${sub_dry[@]}" || log_warn "ccr install failed"
     HARNESS_CHECKLIST+=(
         "CCR: rode 'ccr ui', cadastre OpenRouter e NVIDIA Build, defina as rotas e crie o perfil 'Claude Code' no Agent Config (ver ccr/README.md); depois abra um shell novo e rode ccrc"
-    )
-fi
-if [[ ${SELECTED_COMPONENTS[traycer]} -eq 1 ]]; then
-    log_info "Installing Traycer (traycer/SHA256)..."
-    as_user bash "$REPO_DIR/traycer/install.sh" "${sub_dry[@]}" || log_warn "traycer install failed"
-    HARNESS_CHECKLIST+=(
-        "Traycer: systemd=true em /etc/wsl.conf (depois 'wsl --shutdown'), navegador padrão no WSL e login no primeiro 'traycer' (ver traycer/README.md)"
     )
 fi
 
@@ -1140,9 +1131,8 @@ if [[ ${SELECTED_COMPONENTS[ecc]} -eq 1 ]]; then
     fi
 fi
 
-# --- jev-workflow (Jev tools; the UserPromptSubmit hook is already wired in claude/settings.json) ---
-# The hook (claude/hooks/jev-e.sh) is a silent no-op until the build below exists,
-# and in shadow mode (JEV_MODE_E=shadow in settings.json "env") it only writes a local log.
+# --- jev-workflow (Jev tools) ---
+# The Jev tools are built below; the fast-jev-compaction plugin uses them.
 if [[ ${SELECTED_COMPONENTS[jev]} -eq 1 ]]; then
     JEV_HOME="${JEV_WORKFLOW_HOME:-$HOME/projetos/agents/claude/jev-workflow}"
     if [[ ! -d "$JEV_HOME/.git" ]]; then

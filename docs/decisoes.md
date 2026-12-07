@@ -10,7 +10,9 @@ Registro curto das decisões deste dotfiles. Cada item tem decisão, motivo e da
 - **Consequência:** nada no dotfiles instala nem sobe o proxy. Se o proxy parar, o Claude Code perde o caminho para a API, pois `claude/settings.json` fixa `ANTHROPIC_BASE_URL`.
 - **Contexto:** [[Headroom Preserva o Prefixo do Cache e Comprime Só o Turno Recente]].
 
-## 2. CCPA do Antigravity passa pelo proxy
+## 2. CCPA do Antigravity passa pelo proxy (obsoleta)
+
+- **Status:** obsoleta desde a remoção do Traycer (2026-12). `traycer/setup_headroom.sh` e `traycer/agy-acp-wrapper` não existem mais.
 
 - **Data:** 2026-11-12 (commit `ca09296`, PR #15).
 - **Decisão:** `traycer/setup_headroom.sh` grava `AGY_ACP_CCPA_BASE_URL` no Traycer e em `provider-overrides.json`. O `traycer/agy-acp-wrapper` repõe essa variável a partir de `GOOGLE_GEMINI_BASE_URL`.

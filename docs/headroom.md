@@ -16,11 +16,6 @@ O proxy escuta em `127.0.0.1:8787`. Estes arquivos usam essa URL:
 
 - `claude/settings.json` define `ANTHROPIC_BASE_URL` no bloco `env`. O Claude Code lê esse arquivo por `~/.claude/settings.json`, que é um link para ele.
 - `antigravity/mcp_config.base.json` registra o servidor MCP `headroom`. O comando é `/home/flv/.local/bin/headroom mcp serve`, com o caminho absoluto do usuário `flv`.
-- `traycer/setup_headroom.sh` configura o Traycer. Ele grava `ANTHROPIC_BASE_URL`, `GOOGLE_GEMINI_BASE_URL` e `AGY_ACP_CCPA_BASE_URL` com `traycer config env set`. Ele também atualiza `envOverrides` em `~/.traycer/host/config/provider-overrides.json` com `jq`.
-- `traycer/install.sh` chama `setup_headroom.sh` na instalação inicial e repassa `--dry-run`.
-- `traycer/agy-acp-wrapper` copia `GOOGLE_GEMINI_BASE_URL` para `AGY_ACP_CCPA_BASE_URL`. O host do Traycer remove as variáveis `AGY_ACP_*` antes de iniciar o `agy_acp_server`.
-
-Para ver o que o script muda, sem gravar nada, rode `bash traycer/setup_headroom.sh --dry-run`.
 
 ## Subir o proxy
 
@@ -59,6 +54,5 @@ Para uma sessão sem o proxy, remova a chave de `claude/settings.json`. Essa edi
 
 ## Fontes
 
-- Spec "Spec: Headroom and Traycer Setup Integration in Dotfiles" (artifact do épico, 2026-11-12).
-- `traycer/setup_headroom.sh`, `traycer/install.sh`, `traycer/agy-acp-wrapper`, `claude/settings.json` e `antigravity/mcp_config.base.json`.
+- `claude/settings.json` e `antigravity/mcp_config.base.json`.
 - Medidas do proxy em execução e saída do `headroom doctor`, em 2026-11-12.

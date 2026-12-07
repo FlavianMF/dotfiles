@@ -11,7 +11,7 @@ Active configurations live at the repository root:
 - `zsh/`, `tmux/`, `nvim/`, `yazi/`, `git/`: shell, multiplexer, editor, file manager, and git configs.
 - `claude/`, `codex/`, `opencode/`, `antigravity/`: AI harness configs, hooks, renderers, and per-project loaders.
 - `agents/`: global `AGENTS.md`, trigger-loaded `docs/`, `local-llm/` templates, and custom `skills/`.
-- `herdr/`, `traycer/`, `ccr/`, `handy/`, `obsidian/`, `harness2/`, `eim/`, `tailscale/`: tool installers and integrations.
+- `herdr/`, `ccr/`, `handy/`, `obsidian/`, `harness2/`, `eim/`, `tailscale/`: tool installers and integrations.
 - `bin/`, `lib/`, `systemd/`: executable CLIs, shared logging helpers, and user systemd units.
 - `powershell/`, `homeassistant/`, `setup.*`, `install.ps1`: Windows host scripts and Home Assistant stack.
 - `vendor/ecc/`: pinned subset of `affaan-m/ECC` (`c70874f`) and upstream language rules.
@@ -38,8 +38,7 @@ Several harnesses rewrite their own config files and require explicit render or 
 - **OpenCode**: `opencode/render_agents.py` converts `vendor/ecc/agents/*.md` into OpenCode subagents. Keep `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1` in [zsh/.zshrc](zsh/.zshrc) to prevent duplicate skill loading.
 - **Antigravity (`agy`)**: run `make antigravity-config` from the main checkout, never a temporary worktree. `antigravity/render_config.sh` expands `@REPO@` in `hooks.json` to the active checkout path. Keep relative paths and globs out of `antigravity/settings.base.json`, and keep GitHub tokens out of `antigravity/mcp_config.base.json`.
 - **Herdr and Cockpit**: run `make herdr-app-install` to copy `herdr/app/` to Windows and install `herdr/bin/herdr-app`. Upstream `cockpit update` or plugin updates overwrite `ADAPTADO para dotfiles` patches, so re-apply them with `make cockpit-update`.
-- **Traycer**: `traycer/install_guide.sh` copies `agent-selection-guide.md` instead of symlinking. After Traycer host updates, re-run `traycer/install_agy_wrapper.sh` and `traycer/install_quota_enricher.sh`.
-- **Headroom**: `claude/settings.json`, `opencode/opencode.json`, `antigravity/mcp_config.base.json`, and `traycer/setup_headroom.sh` route to `127.0.0.1:8787`. Ensure `~/.local/bin/headroom` runs outside this repo before starting those clients.
+- **Headroom**: `claude/settings.json`, `opencode/opencode.json`, and `antigravity/mcp_config.base.json` route to `127.0.0.1:8787`. Ensure `~/.local/bin/headroom` runs outside this repo before starting those clients.
 
 ## Context Pointers
 

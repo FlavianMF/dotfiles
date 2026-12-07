@@ -11,7 +11,7 @@
 
 As duas têm `disable-model-invocation: true`: só rodam por comando explícito (`/flow`, `/phase`).
 O Claude Code respeita essa chave. Codex e OpenCode leem `~/.agents/skills` e **podem ignorá-la**
-(não verificado). Sem a chave, o modelo poderia disparar `phase` e criar um filho no Traycer sozinho.
+(não verificado). Sem a chave, o modelo poderia disparar `phase` e criar um filho sozinho.
 
 Por isso `install.sh` liga as duas só em `~/.claude/skills` (`link_claude_skill`) e remove o link
 antigo em `~/.agents/skills` (`remove_stale_shared_link`). O custo: `/flow` e `/phase` não existem

@@ -27,7 +27,7 @@ sb-nightly-triage --dry-run --limit 30
 ```
 
 ### 2. Disparo de Lotes
-Sempre execute lotes usando ferramentas de execução assíncrona ou persistente (ex: `traycer_run_shell` ou em background):
+Sempre execute lotes usando ferramentas de execução assíncrona ou persistente (ex: `nohup` ou em background):
 * **Lote Curto / Piloto (5 a 10 notas, ~1 a 2 minutos):**
   ```bash
   sb-nightly-triage --limit 10
@@ -45,7 +45,7 @@ Sempre execute lotes usando ferramentas de execução assíncrona ou persistente
 Durante a execução de um lote:
 * Verifique o log de saída do shell ou monitore com `tail -n 20`:
   ```bash
-  cat /home/flv/.traycer/commands/<epic-id>/<cmd-id>/output.log
+  tail -n 20 <arquivo-de-log-do-lote>
   ```
 * Verifique notas recém-criadas na pasta Inbox:
   ```bash
