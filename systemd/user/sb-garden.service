@@ -4,6 +4,7 @@ Documentation=https://github.com/flavianmf/dotfiles
 
 [Service]
 Type=oneshot
+Environment=PATH=%h/.local/bin:%h/dotfiles/bin:/usr/local/bin:/usr/bin:/bin
 EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env
 ExecStart=%h/.local/bin/sb garden --apply --limit 20 --unattended
 ExecStart=%h/.local/bin/sb candidate prune --apply

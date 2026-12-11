@@ -4,5 +4,6 @@ Documentation=https://github.com/flavianmf/dotfiles
 
 [Service]
 Type=oneshot
+Environment=PATH=%h/.local/bin:%h/dotfiles/bin:/usr/local/bin:/usr/bin:/bin
 EnvironmentFile=-%h/dotfiles/secrets/sb-triage.env
 ExecStart=%h/dotfiles/bin/sb-nightly-triage --unattended --limit 25
