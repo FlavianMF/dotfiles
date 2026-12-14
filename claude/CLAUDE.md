@@ -11,11 +11,4 @@
   (haiku). Se a sessão já tem o contexto, faça um commit simples direto.
 - **Hooks:** antes de mudar, silenciar ou depurar um hook (second brain, `jev-e`,
   format/typecheck), leia `~/dotfiles/agents/docs/claude-hooks.md`.
-- **Herdr no WSL (`HERDR_ENV` vazio):** o Herdr do usuário é o app de desktop do Windows, e o
-  servidor `herdr` do WSL fica parado. Não pare em "não estou no Herdr". Quando o usuário pedir
-  uma sessão ou um pane novo, use `herdr-app` (wrapper de `herdr-app.exe`), nunca o CLI `herdr`:
-  `herdr-app do space.new --name <nome> --machine wsl --folder <pasta> --argv '["claude"]'
-  --task "<primeira mensagem>"`. Rode `herdr-app ls` antes e `hc read <terminal>` depois, sem o
-  prefixo `wsl/`. Não rode `herdr-app` sem argumento e não pare o app nem o core. Passe o
-  contexto por um handoff em `~/.config/cockpit/handoff-<runbook>.md`. Detalhes em
-  `~/.claude/projects/-home-flv-outlet-promo/memory/reference-herdr-app-abrir-sessao-claude.md`.
+- **Herdr no WSL (`HERDR_ENV` vazio):** o Herdr é o app do Windows. Para abrir sessão ou pane, use `herdr-app` (nunca o CLI `herdr`), rode `herdr-app ls` antes e `hc read <terminal>` depois. Receita: `~/.claude/projects/-home-flv-outlet-promo/memory/reference-herdr-app-abrir-sessao-claude.md`.

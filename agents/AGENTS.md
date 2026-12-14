@@ -82,23 +82,17 @@ design por tarefa, `impeccable` por padrão.
 
 ## Second brain
 
-O vault Obsidian em `~/obsidian_vault` é a memória de longo prazo entre projetos.
-Consulte o vault, sem carregar a skill, em três casos:
+O vault `~/obsidian_vault` é a memória de longo prazo. Consulte o vault, sem carregar a skill, nestes casos:
 
 - Antes de escolher arquitetura, lib, ferramenta ou workflow, ou de editar hook ou config de harness.
 - Quando um erro persistir após a primeira correção.
 - Quando um título do hint do SessionStart nomear o assunto da tarefa.
 
-Rode `sb search --json "<termos>"` com termos em português e inglês. Leia com Read até 3 notas
-antes de usá-las, pois o título do hint não basta. Cite o caminho de cada nota usada. Se nenhuma
-nota servir, diga "o vault não cobre X" e siga.
+Rode `sb search --json "<termos>"` em português e inglês. Leia até 3 notas com Read e cite o caminho de cada uma.
+Se nenhuma servir, diga "o vault não cobre X" e siga.
 
-Para recuperar uma conversa passada (sessões brutas de Claude, Codex e outros), rode
-`memex --no-update-check --non-interactive search "<termos>"`. O vault guarda conhecimento
-destilado e o `memex` guarda o histórico. Se achar algo reutilizável, acrescente um candidato,
-sem copiar a conversa.
-
-Carregue a skill `second-brain-sync` só para o bootstrap de projeto (Behavior 3).
+Para uma conversa passada, rode `memex --no-update-check --non-interactive search "<termos>"`.
+Carregue `second-brain-sync` só para o bootstrap de projeto (Behavior 3).
 
 **Candidatos.** Quando o usuário corrigir você, ou você achar uma armadilha ou padrão
 reutilizável, enfileire com `sb candidate add --kind trap|pattern|decision|concept --title "..." --summary "..." --body-file -`.
@@ -109,8 +103,5 @@ Nunca edite `20_Permanent_Notes/` diretamente nem rode `sb sync`: a consolidaç�
 
 ## Comunicação entre agentes (Herdr)
 
-Quando o usuário pedir para enviar mensagens, delegar ou coordenar trabalho entre CLIs de
-agentes (`agy`, `claude`, `codex`) e `HERDR_ENV=1` estiver ativo, carregue a skill `herdr`
-antes de operar panes ou agentes. Com `HERDR_ENV != 1` no WSL, o Herdr do usuário é o app do
-Windows: use `herdr-app` (veja "Herdr no WSL" em `~/.claude/CLAUDE.md`). Se o `herdr-app` não
-responder, avise o usuário ou use uma chamada pontual de `claude -p` ou um arquivo compartilhado.
+Para delegar ou coordenar trabalho entre `agy`, `claude` e `codex`, carregue a skill `herdr` se `HERDR_ENV=1`.
+No WSL com `HERDR_ENV` vazio, use `herdr-app` (veja `~/.claude/CLAUDE.md`).
