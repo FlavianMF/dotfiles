@@ -25,7 +25,7 @@ Rode este comando num terminal que fique aberto:
 ~/.local/bin/headroom proxy --host 127.0.0.1 --port 8787
 ```
 
-Esse é o comando do processo que estava ativo em 2026-11-12. As opções acima são os valores padrão. O dotfiles não tem unidade systemd nem script que suba o proxy no boot. Depois de reiniciar a máquina, suba o proxy à mão.
+Esse é o comando do processo que estava ativo em 2026-11-12. As opções acima são os valores padrão. O dotfiles não tem unidade systemd nem script que suba o proxy no boot. Depois de reiniciar a máquina, suba o proxy à mão. Confirme com `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/health`. A resposta deve ser 200.
 
 O `headroom install apply` instala um deploy persistente. O comando aparece em `headroom install --help`. Ninguém o testou neste repositório.
 

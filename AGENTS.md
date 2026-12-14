@@ -44,7 +44,6 @@ Several harnesses rewrite their own config files and require explicit render or 
 Read the matching reference before modifying these subsystems:
 
 - If you change Claude or Antigravity hooks, read [agents/docs/claude-hooks.md](agents/docs/claude-hooks.md).
-- If you change plugin or skill loaders, read [docs/skills.md](docs/skills.md).
 - If you touch Headroom proxy integration, read [docs/headroom.md](docs/headroom.md) and [docs/decisoes.md](docs/decisoes.md).
 - If you modify Herdr layouts, mods, or Cockpit patches, read [herdr/README.md](herdr/README.md).
 - If you modify `bin/pc-ctl` or Windows sleep and power tasks, read [USAGE.md](USAGE.md).

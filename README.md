@@ -41,7 +41,6 @@ The script will:
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Imports `agents/AGENTS.md` + Claude-only notes |
 | `agents/AGENTS.md` | Codex / OpenCode / Claude | Shared instructions (performance, security, git, design skills) |
 | `codex/`, `opencode/`, `antigravity/` | `~/.codex`, `~/.config/opencode`, `~/.gemini/config` | Only when the component is selected or the tool is installed |
-| `claude/hooks/jev-e.sh` | `~/.claude/hooks/` (directory link) | Runs only if jev-workflow is built (component `jev`) |
 | `claude/rules/` | `~/.claude/rules/local` | Path-scoped C, Make and CMake rules (component `claudeskills`) |
 
 ## AI harnesses

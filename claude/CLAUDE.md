@@ -9,6 +9,6 @@
 - **`suggest-compact`:** quando o hook avisar, aplique a regra de fronteira de fase.
 - **`git-ops`:** commit, merge, push, status e rebase mecânicos vão para o agente `git-ops`
   (haiku). Se a sessão já tem o contexto, faça um commit simples direto.
-- **Hooks:** antes de mudar, silenciar ou depurar um hook (second brain, `jev-e`,
-  format/typecheck), leia `~/dotfiles/agents/docs/claude-hooks.md`.
+- **Hooks:** antes de mudar, silenciar ou depurar um hook (second brain, `sb-router`,
+  `suggest-compact`, plugins), leia `~/dotfiles/agents/docs/claude-hooks.md`.
 - **Herdr no WSL (`HERDR_ENV` vazio):** o Herdr é o app do Windows. Para abrir sessão ou pane, use `herdr-app` (nunca o CLI `herdr`), rode `herdr-app ls` antes e `hc read <terminal>` depois. Receita: `~/.claude/projects/-home-flv-outlet-promo/memory/reference-herdr-app-abrir-sessao-claude.md`.

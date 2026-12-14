@@ -3,7 +3,8 @@
 Use uma skill de design por tarefa. `impeccable` e `design-taste-frontend` se contradizem em
 fonte (`Geist` é correção numa e tell na outra) e em hero centralizado.
 
-**`impeccable` é o padrão** sempre que houver projeto real com UI. Tem detector
+**`impeccable` é o padrão** sempre que houver projeto real com UI. Ele fica desligado no escopo user.
+Ligue com `/plugin` (escopo local) em projeto de UI. A skill tem detector
 determinístico com exit code, `PRODUCT.md` / `DESIGN.md`, hooks por harness, `critique` /
 `polish` com backlog persistido, audit de acessibilidade, e cobre também mobile nativo.
 
