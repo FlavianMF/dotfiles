@@ -99,12 +99,12 @@ assert ui["tab_bar_right_separator"] == " │ ", repr(ui.get("tab_bar_right_sepa
 
 entries = ui["tab_bar_right"]
 types = [e["type"] for e in entries]
-assert types == ["zoom", "hostname", "command", "command", "command", "command", "datetime"], types
-assert "status-usage-limits.sh" in entries[2]["command"]
-assert "status-headroom.sh" in entries[3]["command"]
-assert "status-battery.sh" in entries[4]["command"]
-assert "status-online.sh" in entries[5]["command"]
-assert entries[6]["format"] == "󰭦 %Y-%m-%d 󰅐 %H:%M"
+assert types == ["zoom", "command", "command", "command", "command", "datetime"], types
+assert "status-usage-limits.sh" in entries[1]["command"]
+assert "status-headroom.sh" in entries[2]["command"]
+assert "status-battery.sh" in entries[3]["command"]
+assert "status-online.sh" in entries[4]["command"]
+assert entries[5]["format"] == "󰭦 %Y-%m-%d 󰅐 %H:%M"
 
 popup_cmds = [c for c in data["keys"]["command"] if c.get("key") == "prefix+u"]
 assert len(popup_cmds) == 1, popup_cmds

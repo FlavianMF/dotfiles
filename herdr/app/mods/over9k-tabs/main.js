@@ -87,9 +87,6 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = shared("workspace.panels") ?? ["files", "changes"];
-    // Options › To-do off: no button, and the panel closes if it's showing the list.
-    const todosOn = (shared("sidebar.options") ?? {}).todos !== false;
-    if (!todosOn && panel && !panel.hidden && body?.active === "todos") run("layout.hide", { id: "panel" });
     const timelineOn = (shared("sidebar.options") ?? {}).timeline !== false;
     if (!timelineOn && panel && !panel.hidden && body?.active === "prompts") run("layout.hide", { id: "panel" });
     // The Timeline opens only from its button: anything else that turns the panel
@@ -100,7 +97,7 @@ export default class Tabs extends View {
       if (this.shown) run("layout.select", { stack: "panel-body", child: this.shown });
       else run("layout.hide", { id: "panel" });
     } else this.shown = showing;
-    // One side panel for the window: Files, Changes or To-do stays as you left it
+    // One side panel for the window: Files or Changes stays as you left it
     // when you switch space, tab or pane (Herdr's tabs remember it per space).
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
@@ -122,8 +119,6 @@ export default class Tabs extends View {
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-      // To-dos per project, shared with agents (over9k-todos).
-      .when(todosOn, el => el.child(panelButton("todos", "To-do", "mods/workspace-chrome/circle-check.svg")))
       // Your prompts in the agent you're in, as a timeline (over9k-prompts).
       .when(timelineOn, el => el.child(panelButton("prompts", "Timeline", "mods/over9k-prompts/timeline.svg")))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/over9k-tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))

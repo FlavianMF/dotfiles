@@ -428,13 +428,6 @@
                       "type": "stack",
                       "children": [
                         {
-                          "id": "todos",
-                          "type": "block",
-                          "content": {
-                            "mod": "over9k-todos"
-                          }
-                        },
-                        {
                           "id": "prompts",
                           "type": "block",
                           "content": {
@@ -449,7 +442,7 @@
                           }
                         }
                       ],
-                      "active": "todos",
+                      "active": "prompts",
                       "header": {
                         "content": {
                           "mod": "lower-tabs",
@@ -457,10 +450,6 @@
                             "stack": "panel-over9k",
                             "bg": "chrome",
                             "tabs": [
-                              [
-                                "todos",
-                                "To-do"
-                              ],
                               [
                                 "prompts",
                                 "Prompts"
@@ -553,7 +542,10 @@
               "id": "todo",
               "type": "block",
               "content": {
-                "mod": "over9k-todos"
+                "mod": "cockpit",
+                "props": {
+                  "app": "todo"
+                }
               },
               "background": "background",
               "border": {

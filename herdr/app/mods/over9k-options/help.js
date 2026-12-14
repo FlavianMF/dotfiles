@@ -118,12 +118,7 @@ export function helpTopics(view, t) {
   const part = (name, ...topics) => topics.map((x) => ({ ...x, part: name }));
   const side = (...pics) => v_flex().gap(6).children(pics.map((p, i) => (i ? h_flex().child(div().w(300).flex_none().child(p)) : p)));
   const done = t.done ?? t.accent;
-  // The To-do panel's rows, a Timeline card, a usage row.
-  const todoRow = (text, ticked, when = "") => h_flex().h(28).px(8).gap(8).items_center().text_size(12.5)
-    .child(div().size(13).flex_none().rounded(7).border(1.5).border_color(BLUE).when(ticked, (el) => el.bg(BLUE).flex().items_center().justify_center()
-      .child(svg(`${CHROME}/check.svg`).size(8).text_color(t.background))))
-    .child(div().flex_1().min_w(0).truncate().text_color(ticked ? t.dim : t.foreground).when(ticked, (el) => el.line_through()).child(text))
-    .when(Boolean(when), (el) => el.child(small(when)));
+  // A Timeline card, a usage row.
   const tlCard = (n, at, text, info, live) => h_flex().gap(8).px(6).py(4).items_start()
     .child(div().mt(4).size(9).flex_none().rounded(5).border_2().border_color(live ? t.working : t.border).when(live, (el) => el.bg(t.working)))
     .child(v_flex().flex_1().min_w(0).gap(2).px(9).py(6).rounded(8).bg(live ? t.raised : t.chrome)
@@ -229,26 +224,6 @@ export function helpTopics(view, t) {
         ])),
 
     part("Panels",
-      topic("To-do",
-        frame(
-          h_flex().h(28).px(8).gap(2).items_center().text_size(11.5)
-            .child(h_flex().h(20).px(7).gap(4).items_center().rounded(5).bg(t.raised).child(div().text_color(BLUE).child("my-app")).child(div().text_color(t.dim).child("2")))
-            .child(h_flex().h(20).px(7).gap(4).items_center().rounded(5).text_color(t.muted).child("All").child(div().text_color(t.dim).child("5")))
-            .child(div().flex_1())
-            .child(h_flex().px(5).py(1).gap(4).rounded(4).bg(t.raised).text_size(10.5).text_color(t.accent).child(icon("mods/over9k-todos/log.svg", 10, t.accent)).child("Log"))
-            .child(h_flex().px(5).py(1).gap(4).text_size(10.5).text_color(t.dim).child(icon("mods/over9k-todos/sync.svg", 10)).child("Sync")),
-          todoRow("Fix the footer on mobile", false, "today 15:00"),
-          todoRow("Release notes for 2.1", false),
-          h_flex().h(24).mt(2).px(8).gap(7).items_center().text_size(11).text_color(t.dim).child(chev("down")).child("Done").child(div().text_color(t.muted).child("12")),
-          todoRow("Move the API keys out of the repo", true, "09:12")), [
-          note("Each project's own list. Agents add and tick items too"),
-          line(key("@"), "When it's due: @fri 3pm, @tomorrow, @in 2 hours"),
-          line(key("#"), "Another project: #api tidy the logs"),
-          line(icon(BOT, 11), "Send to this conversation or a new agent"),
-          line(key(pickClick()), "Pick several: mark done, send or delete together"),
-          line(small("Log"), "Agents add what you ask for in this project"),
-          line(small("Sync"), "Its TODO.md follows the list"),
-        ]),
       topic("Timeline",
         frame(
           tlCard("#3", "15:42", "fix the footer on mobile", [div().text_color(t.working).child("working"), ...facts("1m 12s", "↓ 4.1k tokens", "3 commands")], true),

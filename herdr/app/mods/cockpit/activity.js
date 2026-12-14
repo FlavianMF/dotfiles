@@ -21,8 +21,7 @@ const ITEMS = [
   { name: "code", icon: "file-text", label: "The file opened last" },
   { name: BROWSER, icon: "globe", label: "The browser beside the agent" },
   { name: WEB, icon: "globe", label: "The browser" },
-  // ADAPTADO para dotfiles (layout multiproject): To-do e Prompts do over9k, no stack `panel-over9k`.
-  { name: "todos", icon: "list-todo", label: "To-do", key: "", stack: "panel-over9k", child: "todos", panel: "panel-todo" },
+  // ADAPTADO para dotfiles (layout multiproject): Prompts do over9k, no stack `panel-over9k`.
   { name: "prompts", icon: "sparkles", label: "Prompts", key: "", stack: "panel-over9k", child: "prompts", panel: "panel-todo" },
 ];
 

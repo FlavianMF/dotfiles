@@ -141,13 +141,6 @@
                       }
                     },
                     {
-                      "id": "todos",
-                      "type": "block",
-                      "content": {
-                        "mod": "over9k-todos"
-                      }
-                    },
-                    {
                       "id": "prompts",
                       "type": "block",
                       "content": {

@@ -1,11 +1,10 @@
 --- a/mods/cockpit/activity.js
 +++ b/mods/cockpit/activity.js
-@@ -21,10 +21,14 @@
+@@ -21,10 +21,13 @@
    { name: "code", icon: "file-text", label: "The file opened last" },
    { name: BROWSER, icon: "globe", label: "The browser beside the agent" },
    { name: WEB, icon: "globe", label: "The browser" },
-+  // ADAPTADO para dotfiles (layout multiproject): To-do e Prompts do over9k, no stack `panel-over9k`.
-+  { name: "todos", icon: "list-todo", label: "To-do", key: "", stack: "panel-over9k", child: "todos", panel: "panel-todo" },
++  // ADAPTADO para dotfiles (layout multiproject): Prompts do over9k, no stack `panel-over9k`.
 +  { name: "prompts", icon: "sparkles", label: "Prompts", key: "", stack: "panel-over9k", child: "prompts", panel: "panel-todo" },
  ];
  
@@ -15,7 +14,7 @@
    if (item.name === "code") return Boolean(findNode(tree, "code") && shared(CODE_PANEL)?.file);
    if (item.name === BROWSER) return Boolean(findNode(tree, BROWSER) && browserIn(panes(), focused()?.tab));
    if (item.name === WEB) return Boolean(findNode(tree, WEB) && shared("cockpit.web.model")?.enabled);
-@@ -49,10 +53,14 @@
+@@ -49,10 +52,14 @@
  
    render() {
      const k = tokens();
@@ -33,7 +32,7 @@
        const badge = shared(`badge.${item.name}`);
        const tone = badge?.tone ? k[badge.tone] ?? badge.tone : k.ring;
        return h_flex()
-@@ -66,7 +74,13 @@
+@@ -66,7 +73,13 @@
          .text_color(on ? k.foreground : k.mutedFg)
          .hover((s) => s.text_color(k.foreground))
          .tooltip(item.key ? `${item.label}  ${item.key}` : item.label)
@@ -48,7 +47,7 @@
          .when(on, (e) => e.child(div().absolute().left(0).top(10).bottom(10).w(2).rounded(1).bg(k.ring)))
          .child(h_flex().size(30).items_center().justify_center().rounded(RADIUS.md).when(on, (e) => e.bg(k.selected)).child(Icon(item.icon, { size: 17 })))
          .when(Boolean(badge?.count), (e) => e.child(CornerCount(badge.count, { tone, top: 4, right: 4 })));
-@@ -92,7 +106,10 @@
+@@ -92,7 +105,10 @@
            .text_color(k.mutedFg)
            .hover((s) => s.text_color(k.foreground))
            .tooltip("Close the panel  ⌘⌥B")

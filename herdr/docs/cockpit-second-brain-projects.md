@@ -6,7 +6,7 @@ Design specification for integrating Obsidian Second Brain projects (`~/obsidian
 
 - **Project Launcher & Status Board** inside Herdr Desktop (`multiproject` layout).
 - Reads curated projects from `~/obsidian_vault/00_META/projects/manifest.yaml` and `40_Projects/*.md` via `sb projects` (`sb projects list --json` + `sb projects scan` / `~/.local/state/second-brain/projects.json`).
-- Overlays live **Herdr space status** (open/closed, git branch, agent state) and open **`over9k-todos` count** per project `checkout`.
+- Overlays live **Herdr space status** (open/closed, git branch, agent state) and open **to-do count** per project `checkout`. The count source (`~/.local/share/over9k/todos/`) was removed with `over9k-todos` (audit phase 6), so the count stays at 0 until the mod reads another source.
 - Supports **Launch/Focus** into a WSL Herdr space, **Inline Updates** via `sb projects update`, **Open in Obsidian**, and **Create & Init New Project**.
 
 ## 2. Architecture & Placement
@@ -14,9 +14,9 @@ Design specification for integrating Obsidian Second Brain projects (`~/obsidian
 - **Mod**: New custom Herdr mod at `herdr/app/mods/sb-projects/` (`mod.json`, `main.js`), deployed to `%USERPROFILE%\.config\herdr-app\mods\sb-projects` via `herdr/install-app.sh` (`make herdr-app-install`).
 - **No upstream `cockpit` patches**: `cockpit` (`home.js`, `sidebar.js`) stays untouched; only `herdr/app/mods/cockpit/activity.js` (already adapted for `dotfiles`) and `herdr/app/layouts/multiproject.json` register the new tab.
 - **Layout slot**:
-  - Added to the right-side `panel-over9k` stack inside `panel-todo` in `herdr/app/layouts/multiproject.json` (alongside `todos` and `prompts`).
+  - Added to the right-side `panel-over9k` stack inside `panel-todo` in `herdr/app/layouts/multiproject.json` (alongside `prompts`).
   - Added as a button in `herdr/app/mods/cockpit/activity.js` (`stack: "panel-over9k"`, `child: "sb-projects"`, `panel: "panel-todo"`).
-- **WSL execution**: Uses Herdr's `exec(..., { on: "wsl" })` pattern (same model as `herdr/app/mods/over9k-todos/main.js`) to invoke `sb` and `git` on `wsl`.
+- **WSL execution**: Uses Herdr's `exec(..., { on: "wsl" })` pattern (same model the removed `over9k-todos` used) to invoke `sb` and `git` on `wsl`.
 
 ## 3. Data Sources & Cross-Links
 
@@ -25,7 +25,7 @@ Design specification for integrating Obsidian Second Brain projects (`~/obsidian
    - Manifest fields: `slug`, `note`, `repo`, `checkout`, `branch`, `setup`, `test`, `harness`, `model`, `effort`.
    - Note frontmatter: `title`, `status` (`active|superseded|completed|archived`), `fase`, `prioridade` (`P1|P2|P3`), `proximo_passo`, `bloqueio`.
 2. **Herdr live spaces**: Match `spaces()` + `agents()` + `panes()` on `wsl` against each project's `checkout` path to show open/closed state, active branch, and agent state (`working`, `blocked`, `done`, `idle`).
-3. **Open To-dos**: Read `~/.local/share/over9k/todos/<slug>.md` (where `<slug>` is the `todo.sh` slug of `checkout`) to display the count of open `- [ ]` items per project.
+3. **Open To-dos** (source removed, shows 0): Read `~/.local/share/over9k/todos/<slug>.md` (where `<slug>` is the `todo.sh` slug of `checkout`) to display the count of open `- [ ]` items per project.
 4. **Filtering & Sorting**:
    - Filter toggle: **Active** (`status == "active"`) vs **All**.
    - Default sort: blocked/needs-attention and priority (`P1` → `P2` → `P3`), then open Herdr spaces first.
@@ -51,7 +51,7 @@ A collapsible form inside `sb-projects`:
   1. `mkdir -p <checkout>` and `git -C <checkout> init -b <branch>` (if `.git` does not exist yet).
   2. Register in Second Brain via `sb projects add <slug> --repo <repo> --checkout <checkout> --branch <branch>` and set initial fields with `sb projects update <slug> --prioridade ... --proximo-passo ...` (note: make `--repo` optional or default to `local` in `sb projects add` for brand-new repos without a remote yet).
   3. Refresh state (`sb projects scan --project <slug>`).
-  4. Open the new `wsl` Herdr space with `claude` (or selected `harness`), optionally seeded to run `second-brain-sync` bootstrap (`CLAUDE.md` / `PRD` / `RFC`) and `todo log on`.
+  4. Open the new `wsl` Herdr space with `claude` (or selected `harness`), optionally seeded to run `second-brain-sync` bootstrap (`CLAUDE.md` / `PRD` / `RFC`). The `todo log on` step no longer applies (the `todo` command was removed).
 
 ## 6. Verification Plan
 
