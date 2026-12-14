@@ -1,13 +1,8 @@
 ---
 name: second-brain-triage
 description: >
-  Triagem assíncrona e não supervisionada de candidatos a notas do Second Brain
-  (Pilar 4: sb-nightly-triage) usando GPU local (NVIDIA RTX 5050 com llama-server e Qwen 2.5 Coder 7B).
-  Lê candidatos pendentes da fila (queue.jsonl), eleva perfil de energia (pc-ctl power-mode llm-boost),
-  executa inferência 100% offline via llm-batch e deposita rascunhos com frontmatter canônico
-  (confidence: low) em ~/obsidian_vault/00_Inbox/. Restaura energia para balanced ao final.
-  Use quando o usuário disser: "rodar triagem", "processar fila do second brain", "sb triage",
-  "executar lote do second brain", "rodar lote de notas", ou quiser acompanhar/monitorar lotes de notas.
+  Tria candidatos pendentes do Second Brain com GPU local (llama-server) e deposita rascunhos em ~/obsidian_vault/00_Inbox/.
+  Use para: "rodar triagem", "sb triage", "processar fila do second brain", "rodar lote de notas".
 ---
 
 # Second Brain Triage (Offline GPU Batch)
