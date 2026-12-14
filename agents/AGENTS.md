@@ -104,6 +104,12 @@ Carregue a skill `second-brain-sync` só para o bootstrap de projeto (Behavior 3
 reutilizável, enfileire com `sb candidate add --kind trap|pattern|decision|concept --title "..." --summary "..." --body-file -`.
 Nunca edite `20_Permanent_Notes/` diretamente nem rode `sb sync`: a consolidação (`sb consolidate`) e a manutenção (`sb garden`) rodam de forma autônoma via `vault_sync.py`. Nunca ponha segredo no texto.
 
+**Notificações.** Ao iniciar a sessão, rode `sb projects list --json` e guarde os slugs com status `active`.
+Chame `list_notifications({ temas: [...] })` com esses slugs. Leia as notificações pendentes.
+
+Se uma notificação exigir ação sua, aja. Depois feche-a com `ack_notification`, se o assunto não exigir mais ação de nenhum agente.
+Se `list_notifications` devolver `arquivar_sugerido: true`, avise o usuário.
+
 **Projetos.** Ao terminar uma tarefa de dev de projeto ou ao encontrar bloqueio, rode
 `sb projects update <slug> --proximo-passo "..."` (acrescente `--bloqueio "..."` se estiver bloqueado).
 
