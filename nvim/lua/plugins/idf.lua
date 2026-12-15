@@ -277,7 +277,55 @@ local function interrupt_herdr_pane(pane_id, on_ready)
   end)
 end
 
-local function create_herdr_idf_pane(current_pane_id, cwd, on_created)
+local function focus_herdr_pane(pane_id, on_done)
+  local sock_path = vim.env.HERDR_SOCKET_PATH
+  if not sock_path or sock_path == "" then
+    sock_path = vim.fn.expand("$HOME/.config/herdr/herdr.sock")
+  end
+
+  local pipe = vim.uv.new_pipe(false)
+  if not pipe then
+    if on_done then
+      on_done()
+    end
+    return
+  end
+
+  local finished = false
+  local function finish()
+    if finished then
+      return
+    end
+    finished = true
+    if not pipe:is_closing() then
+      pipe:close()
+    end
+    if on_done then
+      vim.schedule(on_done)
+    end
+  end
+
+  pipe:connect(sock_path, function(err)
+    if err then
+      finish()
+      return
+    end
+    local payload = vim.json.encode({
+      id = "nvim-focus",
+      method = "pane.focus",
+      params = { pane_id = pane_id },
+    }) .. "\n"
+    pipe:write(payload, function()
+      pipe:read_start(function()
+        finish()
+      end)
+    end)
+  end)
+
+  vim.defer_fn(finish, 300)
+end
+
+local function create_herdr_idf_pane(current_pane_id, cwd, focus, on_created)
   herdr_cli({
     "pane",
     "split",
@@ -289,7 +337,7 @@ local function create_herdr_idf_pane(current_pane_id, cwd, on_created)
     "0.7",
     "--cwd",
     cwd,
-    "--no-focus",
+    focus and "--focus" or "--no-focus",
   }, function(result, err)
     if err then
       on_created(nil, err)
@@ -309,7 +357,8 @@ local function create_herdr_idf_pane(current_pane_id, cwd, on_created)
   end)
 end
 
-local function run_in_herdr_pane(command, cwd)
+local function run_in_herdr_pane(command, cwd, opts)
+  local focus = opts and opts.focus == true
   if herdr_dispatching then
     vim.notify("[ESP32] Herdr pane dispatch already in progress.", vim.log.levels.WARN)
     return
@@ -344,12 +393,18 @@ local function run_in_herdr_pane(command, cwd)
 
       if existing_id then
         interrupt_herdr_pane(existing_id, function()
-          dispatch(existing_id)
+          if focus then
+            focus_herdr_pane(existing_id, function()
+              dispatch(existing_id)
+            end)
+          else
+            dispatch(existing_id)
+          end
         end)
         return
       end
 
-      create_herdr_idf_pane(ctx.pane_id, cwd, function(new_id, split_err)
+      create_herdr_idf_pane(ctx.pane_id, cwd, focus, function(new_id, split_err)
         if split_err then
           finish_error(split_err)
           return
@@ -385,11 +440,11 @@ local function run_in_idf_build_pane(command)
 end
 
 local HERDR_ROUTED_COMMANDS = {
-  build = false,
-  flash = true,
-  monitor = true,
-  ["flash monitor"] = true,
-  clean = false,
+  build = { include_port = false, focus = true },
+  flash = { include_port = true, focus = false },
+  monitor = { include_port = true, focus = false },
+  ["flash monitor"] = { include_port = true, focus = false },
+  clean = { include_port = false, focus = false },
 }
 
 local function run_esp_command(cmd, port, opts, fallback_command)
@@ -401,7 +456,7 @@ local function run_esp_command(cmd, port, opts, fallback_command)
 
   if vim.env.HERDR_ENV == "1" and vim.fn.executable("herdr") == 1 then
     local command, cwd = build_pane_command(cmd, port, opts)
-    run_in_herdr_pane(command, cwd)
+    run_in_herdr_pane(command, cwd, opts)
     return
   end
 
@@ -470,9 +525,9 @@ return {
       -- Route build/flash/monitor/clean through Herdr (or tmux) across both
       -- custom <C-e>* maps, :ESPBuild, and esp32.nvim's default <leader>R* maps.
       esp32.command = function(cmd, port)
-        local include_port = HERDR_ROUTED_COMMANDS[cmd]
-        if include_port ~= nil then
-          run_esp_command(cmd, port, { include_port = include_port }, orig_command)
+        local route_opts = HERDR_ROUTED_COMMANDS[cmd]
+        if route_opts ~= nil then
+          run_esp_command(cmd, port, route_opts, orig_command)
           return
         end
         ensure_idf_env()
