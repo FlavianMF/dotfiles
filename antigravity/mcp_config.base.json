@@ -7,6 +7,10 @@
       "command": "/home/flv/.local/bin/headroom",
       "args": ["mcp", "serve"]
     },
+    "paper": {
+      "command": "/mnt/c/Users/User/.paper/bin/paper.exe",
+      "args": ["mcp"]
+    },
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"]
